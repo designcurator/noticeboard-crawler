@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "33 5 * * *"
   workflow_dispatch:
+    inputs:
+      telegram:
+        description: "Send Telegram messages"
+        type: boolean
+        default: true
 
 concurrency:
   group: crawl
@@ -28,10 +33,24 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install --quiet -r requirements.txt
+      # Alerts and health warnings are for one person. Prints only the kind of chat.
+      - name: Check that Telegram goes to a private chat
+        id: chat
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          kind=none
+          if [ -n "$TOKEN" ]; then
+            kind=$(printf 'url = "https://api.telegram.org/bot%s/getChat?chat_id=%s"\n' "$TOKEN" "$CHAT" |
+              curl -s --max-time 20 -K - | jq -r '.result.type // "unknown"' || echo unknown)
+          fi
+          echo "Chat type: $kind"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
       - run: python -m gradtrakka.run --local --due --tier fast,hourly,6h,daily
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ steps.chat.outputs.kind == 'private' && (github.event_name == 'schedule' || inputs.telegram) && secrets.TELEGRAM_BOT_TOKEN || '' }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
