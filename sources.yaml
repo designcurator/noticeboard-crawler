@@ -10,6 +10,9 @@
 #
 # closed_until:  YYYY-MM-DD. The round is closed, so the opening stays off the board until then.
 #                Use the date the provider gives for its next round, checked on their site.
+# deadline:      YYYY-MM-DD, page sources: this round's closing date, from an official page and
+#                checked by hand. Shown at once, and the opening closes when it passes. It is
+#                stored only when the opening is first found; a date quoted from the page wins.
 # closed_notice: page sources: words the page shows while it is closed (for pages with no
 #                known next date). The opening comes back by itself once they are gone.
 #
@@ -1961,6 +1964,393 @@ sources:
     category: scholarship
     url: https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship
     # Checked 23 Dec 2026: EUR 3,000 to 22,000, so partial; closes 1 Apr 2027.
+  ucl-research-excellence:
+    name: UCL Research Excellence Scholarship (PhD)
+    organisation: University College London
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.ucl.ac.uk/prospective-students/scholarships/research-excellence-scholarship
+    deadline: 2027-01-08
+    # Checked 24 Dec 2026: any country; full fees and stipend; closes 8 Jan 2027.
+  edinburgh-doctoral-college:
+    name: Edinburgh Doctoral College Scholarships (PhD)
+    organisation: University of Edinburgh
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://registryservices.ed.ac.uk/student-funding/postgraduate/international/doctoral-college
+    # Checked 24 Dec 2026: any nationality; fees and stipend; each school has its own date, many 2 Feb or 30 Apr 2027.
+  glasgow-african-excellence:
+    name: University of Glasgow African Excellence Award
+    organisation: University of Glasgow
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.gla.ac.uk/scholarships/universityofglasgowafricanexcellenceaward
+    deadline: 2027-03-31
+    # Checked 24 Dec 2026: Nigeria listed; 75% of tuition; closes 31 Mar 2027.
+  glasgow-global-leadership:
+    name: University of Glasgow Global Leadership Scholarship
+    organisation: University of Glasgow
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.gla.ac.uk/scholarships/globalleadershipscholarship
+    # Checked 24 Dec 2026: GBP 10,000 off tuition for 2027/28; closing date not set yet, usually late August.
+  sheffield-ferguson:
+    name: Allan and Nesta Ferguson Masters Scholarships (University of Sheffield)
+    organisation: University of Sheffield
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/ferguson
+    deadline: 2027-05-07
+    # Checked 24 Dec 2026: Nigeria listed; tuition and GBP 12,500; hold a course offer by 7 May 2027.
+  sheffield-international-pg:
+    name: University of Sheffield International Postgraduate Scholarship
+    organisation: University of Sheffield
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/international-postgraduate-scholarship-2027
+    deadline: 2027-07-06
+    # Checked 24 Dec 2026: Nigeria listed; GBP 7,000 off tuition, automatic; closes 6 Jul 2027. Year-specific address.
+  exeter-nigeria-pgt:
+    name: University of Exeter Postgraduate Taught Scholarship for Nigeria
+    organisation: University of Exeter
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.exeter.ac.uk/study/funding/award/?id=5969
+    deadline: 2027-08-31
+    # Checked 24 Dec 2026: Nigerians only; GBP 10,000 off tuition; closes 31 Aug 2027. The id changes each year.
+  manchester-nigeria:
+    name: University of Manchester scholarships for Nigerian students
+    organisation: University of Manchester
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.manchester.ac.uk/study/international/country-specific-information/nigeria/scholarships/
+    deadline: 2027-04-20
+    # Checked 24 Dec 2026: master's award of GBP 19,000 off tuition, form due 20 Apr 2027; also lists the GREAT award.
+  bristol-think-big:
+    name: University of Bristol Think Big Scholarships
+    organisation: University of Bristol
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.bristol.ac.uk/students/support/finances/scholarships/think-big-scholarships/
+    deadline: 2027-03-19
+    # Checked 24 Dec 2026: overseas fee payers; GBP 3,000 to 26,000 off tuition; closes 19 Mar 2027.
+  leicester-africa-development:
+    name: University of Leicester Africa Development Scholarship
+    organisation: University of Leicester
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://le.ac.uk/study/postgraduates/fees-funding/scholarships-discounts/africa-development-scholarship
+    deadline: 2027-05-21
+    closed_until: 2027-02-01   # the day its page says it opens
+    # Checked 24 Dec 2026: full tuition only, Sub-Saharan Africans; open 1 Feb to 21 May 2027.
+    # Off: a bot check (HTTP 403) answers GitHub's servers. We don't work around those.
+    active: false
+  vu-fellowship:
+    name: VU Fellowship Programme (Vrije Universiteit Amsterdam)
+    organisation: Vrije Universiteit Amsterdam
+    kind: page
+    tracker: study
+    tier: daily
+    country: NL
+    category: scholarship
+    url: https://vu.nl/en/education/more-about/incoming-master-scholarships
+    deadline: 2027-02-01
+    # Checked 24 Dec 2026: non-EEA; tuition waiver only; closes 1 Feb 2027.
+  radboud-scholarship:
+    name: Radboud Scholarship Programme
+    organisation: Radboud University
+    kind: page
+    tracker: study
+    tier: daily
+    country: NL
+    category: scholarship
+    url: https://www.ru.nl/en/education/scholarships/radboud-scholarship-programme
+    deadline: 2027-01-31
+    # Checked 24 Dec 2026: non-EEA; most of tuition, visa and insurance, no living costs; closes 31 Jan 2027.
+  erasmus-trustfonds-ese:
+    name: Erasmus Trustfonds Scholarship (Erasmus School of Economics)
+    organisation: Erasmus University Rotterdam
+    kind: page
+    tracker: study
+    tier: daily
+    country: NL
+    category: scholarship
+    url: https://www.eur.nl/en/ese/education/master/fees-and-scholarships/scholarships-and-grants/erasmus-trustfonds-scholarship
+    deadline: 2027-01-31
+    # Checked 24 Dec 2026: tuition waived and EUR 1,200 a month; closes 31 Jan 2027.
+  amsterdam-merit:
+    name: Amsterdam Merit Scholarship
+    organisation: University of Amsterdam
+    kind: page
+    tracker: study
+    tier: daily
+    country: NL
+    category: scholarship
+    url: https://www.uva.nl/en/education/fees-and-funding/masters-scholarships-and-loans/scholarships
+    deadline: 2027-01-15
+    # Checked 24 Dec 2026: non-EU; amount set by each faculty; closes 15 Jan.
+  tilburg-dei-waiver:
+    name: Tilburg University DEI tuition waiver
+    organisation: Tilburg University
+    kind: page
+    tracker: study
+    tier: daily
+    country: NL
+    category: scholarship
+    url: https://www.tilburguniversity.edu/education/masters-programs/tuition-fees-scholarships/dei-waiver
+    deadline: 2027-04-01
+    # Checked 24 Dec 2026: Nigeria listed; 50% of tuition; closes 1 Apr 2027.
+  kth-scholarship:
+    name: KTH Scholarship
+    organisation: KTH Royal Institute of Technology
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://www.kth.se/en/studies/2.25746/kth-scholarship-1.72827
+    deadline: 2027-01-15
+    # Checked 24 Dec 2026: tuition only; closes 15 Jan 2027.
+  gothenburg-axel-adler:
+    name: Axel Adler Scholarship (University of Gothenburg)
+    organisation: University of Gothenburg
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://www.gu.se/en/study-in-gothenburg/apply/scholarships-for-fee-paying-students/axel-adler-scholarship
+    deadline: 2027-01-15
+    # Checked 24 Dec 2026: tuition only; apply for the course by 15 Jan 2027.
+  chalmers-scholarships:
+    name: Chalmers scholarships for fee-paying master's students
+    organisation: Chalmers University of Technology
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/
+    # Checked 24 Dec 2026: includes Avancez, IPOET and Adlerbert; closes mid-January 2027.
+  uppsala-scholarships:
+    name: Uppsala University master's scholarships (Global and Anders Wall)
+    organisation: Uppsala University
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships
+    deadline: 2027-02-01
+    closed_until: 2027-01-16   # the day its page says it opens
+    # Checked 24 Dec 2026: Anders Wall is for African citizens; tuition only; open 16 Jan to 1 Feb 2027.
+    # Off: HTTP 502 to GitHub's servers twice on 24 Dec 2026. Try again when it opens on 16 Jan.
+    active: false
+  umea-scholarships:
+    name: Umeå University scholarships
+    organisation: Umeå University
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://www.umu.se/en/education/application-and-admission/scholarships/
+    deadline: 2027-01-15
+    # Checked 24 Dec 2026: non-EU; full or part tuition; rank Umeå first by 15 Jan 2027, register interest by 5 Mar.
+  boras-scholarships:
+    name: University of Borås master's scholarships
+    organisation: University of Borås
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://www.hb.se/en/international-student/fees-and-scholarships/scholarships/
+    # Checked 24 Dec 2026: about 75% of tuition; opened 1 Dec 2026, no closing date on the page.
+  jonkoping-scholarships:
+    name: Jönköping University scholarships
+    organisation: Jönköping University
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://ju.se/en/study-at-ju/application-and-admission/scholarships-and-funding/scholarships-from-jonkoping-university.html
+    deadline: 2027-05-02
+    # Checked 24 Dec 2026: 10% to 30% of tuition; closes 2 May 2027.
+  dtu-fee-waiver:
+    name: DTU tuition fee waivers for non-EU master's students
+    organisation: Technical University of Denmark
+    kind: page
+    tracker: study
+    tier: daily
+    country: DK
+    category: scholarship
+    url: https://www.dtu.dk/english/education/graduate/fees-and-funding/tuition_fee_waivers
+    deadline: 2027-01-15
+    # Checked 24 Dec 2026: tuition only; closes 15 Jan.
+  copenhagen-state-scholarship:
+    name: Danish Government Scholarship (University of Copenhagen)
+    organisation: University of Copenhagen
+    kind: page
+    tracker: study
+    tier: daily
+    country: DK
+    category: scholarship
+    url: https://www.ku.dk/studies/masters/application-and-admission/scholarships
+    # Checked 24 Dec 2026: non-EU; tuition and living costs, considered with the course application.
+  aarhus-state-scholarship:
+    name: Danish state scholarships (Aarhus University)
+    organisation: Aarhus University
+    kind: page
+    tracker: study
+    tier: daily
+    country: DK
+    category: scholarship
+    url: https://masters.au.dk/scholarships-and-grants
+    deadline: 2027-01-15
+    # Checked 24 Dec 2026: non-EU; tuition, some faculties add a living grant; apply for the course by 15 Jan.
+  helsinki-scholarships:
+    name: University of Helsinki tuition fee scholarships
+    organisation: University of Helsinki
+    kind: page
+    tracker: study
+    tier: daily
+    country: FI
+    category: scholarship
+    url: https://www.helsinki.fi/scholarships
+    # Checked 24 Dec 2026: non-EU; 50% or 100% of tuition; same form and date as the master's application.
+  tampere-scholarship:
+    name: Tampere University tuition fee scholarship
+    organisation: Tampere University
+    kind: page
+    tracker: study
+    tier: daily
+    country: FI
+    category: scholarship
+    url: https://www.tuni.fi/en/tau/financial-matters/tuition-fees-and-scholarships
+    # Checked 24 Dec 2026: 50% of tuition; same form and date as the master's application.
+  aub-mastercard-campus:
+    name: Mastercard Foundation Scholars at AUB (on-campus master's and PhD)
+    organisation: American University of Beirut
+    kind: page
+    tracker: study
+    tier: daily
+    country: LB
+    category: scholarship
+    url: https://www.aub.edu.lb/mcf/Pages/Graduate.aspx
+    deadline: 2027-03-15
+    # Checked 24 Dec 2026: African citizens; closes 15 Mar 2027.
+  aub-mastercard-online:
+    name: Mastercard Foundation Scholars at AUB (online master's)
+    organisation: American University of Beirut
+    kind: page
+    tracker: study
+    tier: daily
+    country: LB
+    category: scholarship
+    url: https://www.aub.edu.lb/mcf/Pages/online-graduate-scholarship.aspx
+    deadline: 2027-05-17
+    # Checked 24 Dec 2026: African citizens; closes 17 May 2027.
+  hbku-graduate:
+    name: Hamad Bin Khalifa University graduate scholarships
+    organisation: Hamad Bin Khalifa University
+    kind: page
+    tracker: study
+    tier: daily
+    country: QA
+    category: scholarship
+    url: https://www.hbku.edu.qa/scholarship
+    deadline: 2027-02-01
+    # Checked 24 Dec 2026: tuition waiver, stipend and flight, none guaranteed; international applicants by 1 Feb 2027.
+  kaust-fellowship:
+    name: KAUST Fellowship (master's and PhD)
+    organisation: King Abdullah University of Science and Technology
+    kind: page
+    tracker: study
+    tier: daily
+    country: SA
+    category: scholarship
+    url: https://admissions.kaust.edu.sa/how-to-apply/admission-timelines
+    funding_url: https://admissions.kaust.edu.sa/study/ms-phd-degree
+    deadline: 2027-01-03
+    # Checked 24 Dec 2026: every admitted student gets it; Fall 2027 closes 3 Jan 2027.
+  isdb-msp:
+    name: IsDB Merit Scholarship for High Technology (PhD and postdoctoral)
+    organisation: Islamic Development Bank
+    kind: page
+    tracker: study
+    tier: daily
+    category: scholarship
+    url: https://www.isdb.org/scholarships/scholarship-programs
+    # Checked 24 Dec 2026: 2027-2028 is open and Nigeria is a member country; its master's programme is for least developed members, not Nigeria.
+    # Off: its site gives no closing date (other sites say 8 Jan 2027), so it would stay up too long.
+    active: false
+  melbourne-graduate-research:
+    name: University of Melbourne Graduate Research Scholarships
+    organisation: University of Melbourne
+    kind: page
+    tracker: study
+    tier: daily
+    country: AU
+    category: scholarship
+    url: https://scholarships.unimelb.edu.au/awards/graduate-research-scholarships
+    # Checked 24 Dec 2026: international; fees, AUD 41,100 a year, relocation; considered with the course application.
+    # Off: a bot check (HTTP 403) answers GitHub's servers. We don't work around those.
+    active: false
+  monash-graduate:
+    name: Monash Graduate Scholarship
+    organisation: Monash University
+    kind: page
+    tracker: study
+    tier: daily
+    country: AU
+    category: scholarship
+    url: https://www.monash.edu/study/fees-scholarships/scholarships/find-a-scholarship/monash-graduate-scholarship-mgs
+    deadline: 2027-02-28
+    # Checked 24 Dec 2026: research degrees; stipend, tuition can be added; international round closes 28 Feb 2027.
+    # Off: a bot check (HTTP 403) answers GitHub's servers. We don't work around those.
+    active: false
+  queen-elizabeth-commonwealth:
+    name: Queen Elizabeth Commonwealth Scholarships
+    organisation: Association of Commonwealth Universities
+    kind: page
+    tracker: study
+    tier: daily
+    category: scholarship
+    url: https://www.acu.ac.uk/funding-opportunities/for-students/scholarships/queen-elizabeth-commonwealth-scholarships/
+    deadline: 2027-01-13
+    # Checked 24 Dec 2026: master's in seven Commonwealth countries; tuition, stipend and flights; closes 13 Jan 2027.
   jobs-ac-uk-studentships:
     name: jobs.ac.uk studentships (engineering)
     organisation: jobs.ac.uk

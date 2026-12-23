@@ -41,6 +41,7 @@ def load_sources(path: Path = DEFAULT_PATH) -> list[Source]:
             priority=cfg.get("priority"), org_name=cfg.get("org_name"),
             hq_country=cfg.get("hq_country"), enrich=bool(cfg.get("enrich", False)),
             keep_all=bool(cfg.get("keep_all", False)), funding_url=cfg.get("funding_url"),
+            deadline=str(cfg["deadline"]) if cfg.get("deadline") else None,
             closed_until=str(cfg["closed_until"]) if cfg.get("closed_until") else None,
             closed_notice=cfg.get("closed_notice"),
             rebaseline=_later(str(cfg["rebaseline"]) if cfg.get("rebaseline") else None,

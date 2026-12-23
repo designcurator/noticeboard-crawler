@@ -29,4 +29,4 @@ def parse(text: str, source: Source) -> list[Opportunity]:
     return [Opportunity(source_slug=source.slug, tracker=source.tracker,
                         title=source.name, organisation=source.organisation or source.name,
                         url=source.url, external_id=source.url, country=source.country,
-                        excerpt=body[:500], content_hash=digest, page_text=body)]
+                        deadline=source.deadline, excerpt=body[:500], content_hash=digest, page_text=body)]
