@@ -1218,6 +1218,36 @@ sources:
     kind: oracle
     url: https://eipn.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1
 
+  emerson-nigeria:
+    name: Emerson Nigeria
+    org_name: Emerson Nigeria
+    tracker: career
+    tier: 6h
+    sector: Oil and gas
+    website: https://www.emerson.com
+    locations: [Nigeria]
+    kind: oracle
+    url: https://hdjq.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1
+  cap-plc:
+    name: CAP Plc (UAC Group)
+    sector: Manufacturing
+    hq_country: NG
+    country: NG
+    kind: html            # joinus.ng career site; each vacancy is a /jobs/<title>-<id> link
+    tracker: career
+    tier: 6h
+    url: https://capplc.joinus.ng/
+    link_pattern: "/jobs/"
+  olam-agri-nigeria:
+    name: Olam Agri Nigeria
+    sector: Agriculture
+    country: NG
+    website: https://www.olamagri.com
+    kind: html            # SuccessFactors, like Nestlé and EY
+    tracker: career
+    tier: 6h
+    url: https://careers.olamagri.com/search/?q=&locationsearch=Nigeria&sortColumn=referencedate&sortDirection=desc
+    link_pattern: "/job/"
   dla-piper-africa-nigeria:
     name: DLA Piper Africa (Nigeria)
     tracker: career
@@ -1827,6 +1857,110 @@ sources:
     category: scholarship
     url: https://www.aalto.fi/en/grants-and-awards/scholarship-for-international-students-in-the-school-of-chemical-engineering
     closed_until: 2027-05-01   # its page: "usually in May, to be announced later"
+  totalenergies-nnpc-masters:
+    name: NNPC/TotalEnergies International Master's Scholarship
+    organisation: NNPC Limited and TotalEnergies
+    kind: page
+    tracker: study
+    tier: daily
+    country: FR
+    category: scholarship
+    url: https://csr-ngscholarship.totalenergies.com/scholarships/tis
+    # Checked 23 Dec 2026: Nigerians only; 2027/2028 closes 31 Jan 2027.
+    # Off: the site doesn't send its full certificate chain, so the crawler can't verify it.
+    active: false
+  ughe-mastercard:
+    name: Mastercard Foundation Scholars at UGHE (MSc in Global Health Delivery)
+    organisation: University of Global Health Equity
+    kind: page
+    tracker: study
+    tier: daily
+    country: RW
+    category: scholarship
+    url: https://ughe.org/admission-for-the-mghd-program-mastercard-foundation-scholars/
+    # Checked 23 Dec 2026: class of 2028 opened 14 Dec 2026, closes 31 Jan 2027.
+  cambridge-mastercard:
+    name: Mastercard Foundation Scholars at the University of Cambridge
+    organisation: University of Cambridge
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.mastercardfoundation.fund.cam.ac.uk/news/2027-applications-now-open
+    # Checked 23 Dec 2026: 2027/2028; the closing date is the course's own. Year-specific address.
+  oxford-afox-mba:
+    name: AfOx Graduate Scholarships (Oxford MBA)
+    organisation: University of Oxford
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.sbs.ox.ac.uk/oxford-experience/scholarships-and-funding/afox-graduate-scholarships
+    # Checked 23 Dec 2026: 2027-28 closes 6 Jan 2027.
+    # Off: a bot check (HTTP 403) answers GitHub's servers. We don't work around those.
+    active: false
+  nottingham-developing-solutions:
+    name: Developing Solutions Masters Scholarship
+    organisation: University of Nottingham
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://nottingham.ac.uk/pgstudy/funding/developing-solutions-masters-scholarship
+    # Checked 23 Dec 2026: tuition only (50% or 100%); 2027/28 closes 14 Apr 2027.
+  ghent-bof-global-south:
+    name: Ghent University Doctoral Scholarships for the Global South
+    organisation: Ghent University
+    kind: page
+    tracker: study
+    tier: daily
+    country: BE
+    category: scholarship
+    url: https://www.ugent.be/en/research/funding/bof/dos
+    # Checked 23 Dec 2026: Nigeria is on the 2027 country list; closes 9 Feb 2027.
+  galway-goi-phd:
+    name: University of Galway Government of Ireland PhD Scholarships
+    organisation: University of Galway
+    kind: page
+    tracker: study
+    tier: daily
+    country: IE
+    category: scholarship
+    url: https://www.universityofgalway.ie/galwayphd/
+    # Checked 23 Dec 2026: all nationalities; contact a supervisor by 8 Jan 2027, forms by 2 Feb.
+  unu-ias-phd:
+    name: UNU-IAS PhD in Sustainability Science scholarships
+    organisation: United Nations University (UNU-IAS)
+    kind: page
+    tracker: study
+    tier: daily
+    country: JP
+    category: scholarship
+    url: https://unu.edu/ias/doctorate-degree/sustainability-science
+    # Checked 23 Dec 2026: 2027 entry closes 1 Feb 2027.
+  antwerp-master-mind:
+    name: Flanders Master Mind Scholarships (University of Antwerp)
+    organisation: University of Antwerp
+    kind: page
+    tracker: study
+    tier: daily
+    country: BE
+    category: scholarship
+    url: https://www.uantwerpen.be/en/study/scholarships/scholarships-with-uantwerp-participation/master-mind/
+    # Checked 23 Dec 2026: EUR 5,375 plus the lower EEA fee, so partial; closes 1 Feb 2027.
+  twente-uts:
+    name: University of Twente Scholarship
+    organisation: University of Twente
+    kind: page
+    tracker: study
+    tier: daily
+    country: NL
+    category: scholarship
+    url: https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship
+    # Checked 23 Dec 2026: EUR 3,000 to 22,000, so partial; closes 1 Apr 2027.
   jobs-ac-uk-studentships:
     name: jobs.ac.uk studentships (engineering)
     organisation: jobs.ac.uk
