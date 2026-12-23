@@ -43,7 +43,7 @@ jobs:
           kind=none
           if [ -n "$TOKEN" ]; then
             kind=$(printf 'url = "https://api.telegram.org/bot%s/getChat?chat_id=%s"\n' "$TOKEN" "$CHAT" |
-              curl -s --max-time 20 -K - | jq -r '.result.type // "unknown"' || echo unknown)
+              curl -s --max-time 20 -K - | jq -r '.result.type // .description // "unknown"' || echo unknown)
           fi
           echo "Chat type: $kind"
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
