@@ -1,0 +1,1840 @@
+# Sources the worker polls. One entry per board.
+#
+# kind:    greenhouse | lever | workable | workable_jobs | seamlesshiring | workday | bamboohr | recruitee | ashby | breezy
+#          | rss | html | page | sitemap | jsonld | oracle | zoho | eacea | tchooz
+#          (see gradtrakka/fetchers/)
+# keep_all: study lists that are curated (Erasmus Mundus): keep every item, no keyword filter
+# tracker: career | study
+# tier:    fast | hourly | 6h | daily   (fast: every 30 min in Lagos working hours)
+# board:   the company's token on the ATS (the part after /boards/ or /postings/)
+#
+# closed_until:  YYYY-MM-DD. The round is closed, so the opening stays off the board until then.
+#                Use the date the provider gives for its next round, checked on their site.
+# closed_notice: page sources: words the page shows while it is closed (for pages with no
+#                known next date). The opening comes back by itself once they are gone.
+#
+# Registry facts (optional, copied once into the organisations table):
+#   sector, industry, website, org_type (company | university | government | foundation |
+#   scholarship_body | research_institute | development_org | ngo | other),
+#   hq_country (ISO code of the headquarters), org_name (when several sources belong to
+#   one company), priority (critical | high | standard | low; default from tier).
+#
+# These board tokens are a starter set and have NOT all been confirmed live yet.
+# A wrong token returns HTTP 404; after 3 failed runs in a row Telegram tells you,
+# and you can fix or remove it here. To add a company, find its careers page; if
+# the URL contains boards.greenhouse.io/<token> or jobs.lever.co/<token>, add it.
+
+# Re-baseline every career source once on or after this date: the keep rule widened which
+# Nigerian postings are kept, and what was already posted shouldn't arrive as news.
+career_rebaseline: 2026-12-20
+
+# Sources we stopped using on purpose, whose openings must come off the board too. (A source
+# that is only deleted below stops being read, but the openings it found stay.)
+# jobberman-nigeria: a third-party job board; we read employers directly.
+withdrawn: [jobberman-nigeria]
+
+sources:
+  spacex:
+    name: SpaceX
+    kind: greenhouse
+    board: spacex
+    tracker: career
+    url: https://boards.greenhouse.io/spacex
+    country: US
+  anduril:
+    name: Anduril Industries
+    kind: greenhouse
+    board: andurilindustries
+    tracker: career
+    url: https://boards.greenhouse.io/andurilindustries
+    country: US
+  formlabs:
+    name: Formlabs
+    kind: greenhouse
+    board: formlabs
+    tracker: career
+    url: https://boards.greenhouse.io/formlabs
+  relativity:
+    name: Relativity Space
+    kind: greenhouse
+    board: relativity
+    tracker: career
+    url: https://boards.greenhouse.io/relativity
+    country: US
+  commonwealth-fusion:
+    name: Commonwealth Fusion Systems
+    kind: lever
+    board: cfsenergy
+    tracker: career
+    url: https://jobs.lever.co/cfsenergy
+    country: US
+  palantir:
+    name: Palantir
+    kind: lever
+    board: palantir
+    tracker: career
+    url: https://jobs.lever.co/palantir
+  zoox:
+    name: Zoox
+    kind: lever
+    board: zoox
+    tracker: career
+    url: https://jobs.lever.co/zoox
+    country: US
+
+
+  # Abroad: international employers with intern, graduate and new-grad roles across
+  # countries (UK, EU, Canada, US). Checked 2026-12-21. Kept only when the title is early-career.
+  gh-stripe:
+    name: Stripe
+    kind: greenhouse
+    board: stripe
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/stripe
+  gh-databricks:
+    name: Databricks
+    kind: greenhouse
+    board: databricks
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/databricks
+  gh-datadog:
+    name: Datadog
+    kind: greenhouse
+    board: datadog
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/datadog
+  gh-cloudflare:
+    name: Cloudflare
+    kind: greenhouse
+    board: cloudflare
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/cloudflare
+  gh-figma:
+    name: Figma
+    kind: greenhouse
+    board: figma
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/figma
+  gh-imc:
+    name: IMC Trading
+    kind: greenhouse
+    board: imc
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/imc
+  gh-celonis:
+    name: Celonis
+    kind: greenhouse
+    board: celonis
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/celonis
+  gh-scaleai:
+    name: Scale AI
+    kind: greenhouse
+    board: scaleai
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/scaleai
+  gh-asana:
+    name: Asana
+    kind: greenhouse
+    board: asana
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/asana
+  gh-flowtraders:
+    name: Flow Traders
+    kind: greenhouse
+    board: flowtraders
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/flowtraders
+  gh-coinbase:
+    name: Coinbase
+    kind: greenhouse
+    board: coinbase
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/coinbase
+  gh-affirm:
+    name: Affirm
+    kind: greenhouse
+    board: affirm
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/affirm
+
+  # --- Nigeria-based employers -------------------------------------------------
+  # Each one is the employer's own job board, checked with `python -m gradtrakka.probe`.
+  # tier: fast = checked every 30 minutes in Lagos working hours (docs/fast-checks.md).
+  # locations: [Nigeria] keeps only jobs in Nigeria (Lagos, Abuja, Port Harcourt, ...).
+  moniepoint:
+    name: Moniepoint
+    sector: Financial technology
+    hq_country: NG
+    kind: greenhouse
+    board: moniepoint
+    tracker: career
+    tier: fast
+    url: https://job-boards.eu.greenhouse.io/moniepoint
+  pawapay:
+    name: pawaPay
+    sector: Financial technology
+    kind: greenhouse
+    board: pawapay
+    tracker: career
+    url: https://job-boards.eu.greenhouse.io/pawapay
+  alx-africa:
+    name: ALX Africa
+    sector: Education
+    kind: greenhouse
+    board: alxafrica
+    tracker: career
+    url: https://job-boards.greenhouse.io/alxafrica
+  newglobe:
+    name: NewGlobe
+    sector: Education
+    kind: greenhouse
+    board: newglobesandbox
+    tracker: career
+    url: https://job-boards.greenhouse.io/newglobesandbox
+  # Paystack and Cordros closed these Greenhouse boards (the board pages answer 404 too).
+  paystack:
+    name: Paystack
+    kind: greenhouse
+    board: paystack
+    tracker: career
+    url: https://job-boards.greenhouse.io/paystack
+    active: false
+  cordros:
+    name: Cordros
+    kind: greenhouse
+    board: cordros
+    tracker: career
+    url: https://job-boards.greenhouse.io/cordros
+    active: false
+
+  # SAP SuccessFactors career sites: the search page lists Nigerian jobs, newest first.
+  nigerian-breweries:
+    name: Nigerian Breweries (HEINEKEN)
+    sector: FMCG
+    hq_country: NG
+    org_name: Nigerian Breweries
+    kind: html
+    tracker: career
+    tier: fast
+    url: https://theheinekencompany-rmk.jobs.hr.cloud.sap/search/?q=&locationsearch=Nigeria&sortColumn=referencedate&sortDirection=desc
+    link_pattern: "/job/"
+  nigerian-breweries-graduates:
+    name: Nigerian Breweries graduate programme
+    sector: FMCG
+    hq_country: NG
+    org_name: Nigerian Breweries
+    organisation: Nigerian Breweries (HEINEKEN)
+    kind: html
+    tracker: career
+    tier: fast
+    url: https://theheinekencompany-rmk.jobs.hr.cloud.sap/Nigeria/go/Graduates-Programme-Nigeria/4089301/
+    link_pattern: "/job/"
+  ey-nigeria:
+    name: EY Nigeria
+    sector: Consulting
+    hq_country: NG
+    kind: html
+    tracker: career
+    tier: fast
+    url: https://careers.ey.com/ey/search/?q=&locationsearch=Nigeria&sortColumn=referencedate&sortDirection=desc
+    link_pattern: "/job/"
+  nestle-nigeria:
+    name: Nestlé Nigeria
+    sector: FMCG
+    hq_country: NG
+    kind: html
+    tracker: career
+    tier: fast
+    url: https://jobdetails.nestle.com/search/?q=&locationsearch=Nigeria&sortColumn=referencedate&sortDirection=desc
+    link_pattern: "/job/"
+
+  # Workable's own job search, for every Nigerian city: employers in every sector (agencies,
+  # law firms, banks, oil service, hospitals, NGOs) that have no board of their own here.
+  # Each item links to the employer's own Workable posting. Companies with their own wk-*
+  # source below are skipped by this one.
+  workable-nigeria:
+    name: Workable jobs in Nigeria
+    org_type: other
+    kind: workable_jobs
+    tracker: career
+    tier: hourly
+    url: https://jobs.workable.com/api/v1/jobs
+    country: NG
+
+  # SeamlessHiring: the hiring software many Nigerian employers post their own openings on.
+  # Added 2026-12-22 in place of Jobberman. Every board below answered that day; one that is
+  # empty is where that employer's next programme appears. Left out: seamlesshr (recruits for
+  # clients), sankoreinvestments (404), evercare and mata (site down).
+  sh-wemabank:
+    name: Wema Bank
+    sector: Banking
+    hq_country: NG
+    kind: seamlesshiring
+    board: wemabank
+    tracker: career
+    tier: hourly
+    url: https://wemabank.seamlesshiring.com/
+    country: NG
+  sh-9psb:
+    name: 9 Payment Service Bank (9PSB)
+    sector: Banking
+    hq_country: NG
+    kind: seamlesshiring
+    board: 9psb
+    tracker: career
+    tier: hourly
+    url: https://9psb.seamlesshiring.com/
+    country: NG
+  sh-oilservcareers:
+    name: Oilserv
+    sector: Oil and gas
+    hq_country: NG
+    kind: seamlesshiring
+    board: oilservcareers
+    tracker: career
+    tier: hourly
+    url: https://oilservcareers.seamlesshiring.com/
+    country: NG
+  sh-tgi:
+    name: TGI Group
+    sector: FMCG
+    hq_country: NG
+    kind: seamlesshiring
+    board: tgi
+    tracker: career
+    tier: hourly
+    url: https://tgi.seamlesshiring.com/
+    country: NG
+  sh-arm:
+    name: ARM
+    sector: Investment and asset management
+    hq_country: NG
+    kind: seamlesshiring
+    board: arm
+    tracker: career
+    tier: hourly
+    url: https://arm.seamlesshiring.com/
+    country: NG
+  sh-jbnrecruitment:
+    name: Julius Berger
+    sector: Construction
+    hq_country: NG
+    kind: seamlesshiring
+    board: jbnrecruitment
+    tracker: career
+    tier: hourly
+    url: https://jbnrecruitment.seamlesshiring.com/
+    country: NG
+  sh-coronationgroup:
+    name: Coronation Group
+    sector: Banking
+    hq_country: NG
+    kind: seamlesshiring
+    board: coronationgroup
+    tracker: career
+    tier: hourly
+    url: https://coronationgroup.seamlesshiring.com/
+    country: NG
+  sh-fcmblimited:
+    name: FCMB
+    sector: Banking
+    hq_country: NG
+    kind: seamlesshiring
+    board: fcmblimited
+    tracker: career
+    tier: hourly
+    url: https://fcmblimited.seamlesshiring.com/
+    country: NG
+  sh-creditdirect:
+    name: Credit Direct
+    sector: Financial services
+    hq_country: NG
+    kind: seamlesshiring
+    board: creditdirect
+    tracker: career
+    tier: hourly
+    url: https://creditdirect.seamlesshiring.com/
+    country: NG
+  sh-fsdhgroup:
+    name: FSDH Group
+    sector: Banking
+    hq_country: NG
+    kind: seamlesshiring
+    board: fsdhgroup
+    tracker: career
+    tier: 6h
+    url: https://fsdhgroup.seamlesshiring.com/
+    country: NG
+  sh-meristem:
+    name: Meristem
+    sector: Investment and asset management
+    hq_country: NG
+    kind: seamlesshiring
+    board: meristem
+    tracker: career
+    tier: 6h
+    url: https://meristem.seamlesshiring.com/
+    country: NG
+  sh-getbumpa:
+    name: Bumpa
+    sector: Software and technology
+    hq_country: NG
+    kind: seamlesshiring
+    board: getbumpa
+    tracker: career
+    tier: 6h
+    url: https://getbumpa.seamlesshiring.com/
+    country: NG
+  sh-axxela:
+    name: Axxela
+    sector: Oil and gas
+    hq_country: NG
+    kind: seamlesshiring
+    board: axxela
+    tracker: career
+    tier: 6h
+    url: https://axxela.seamlesshiring.com/
+    country: NG
+  sh-sunbeth:
+    name: Sunbeth Global Concepts
+    sector: Agriculture
+    hq_country: NG
+    kind: seamlesshiring
+    board: sunbeth
+    tracker: career
+    tier: 6h
+    url: https://sunbeth.seamlesshiring.com/
+    country: NG
+  sh-baobabng:
+    name: Baobab Microfinance Bank
+    sector: Banking
+    hq_country: NG
+    kind: seamlesshiring
+    board: baobabng
+    tracker: career
+    tier: 6h
+    url: https://baobabng.seamlesshiring.com/
+    country: NG
+  sh-norrenberger:
+    name: Norrenberger
+    sector: Investment and asset management
+    hq_country: NG
+    kind: seamlesshiring
+    board: norrenberger
+    tracker: career
+    tier: 6h
+    url: https://norrenberger.seamlesshiring.com/
+    country: NG
+  sh-tranos:
+    name: Tranos
+    sector: Engineering
+    hq_country: NG
+    kind: seamlesshiring
+    board: tranos
+    tracker: career
+    tier: 6h
+    url: https://tranos.seamlesshiring.com/
+    country: NG
+  sh-greenspringsschool:
+    name: Greensprings School
+    sector: Education
+    hq_country: NG
+    kind: seamlesshiring
+    board: greenspringsschool
+    tracker: career
+    tier: 6h
+    url: https://greenspringsschool.seamlesshiring.com/
+    country: NG
+  sh-goldenoiltd:
+    name: Golden Oil
+    sector: FMCG
+    hq_country: NG
+    kind: seamlesshiring
+    board: goldenoiltd
+    tracker: career
+    tier: 6h
+    url: https://goldenoiltd.seamlesshiring.com/
+    country: NG
+  sh-stockgapfuels:
+    name: Stockgap Fuels
+    sector: Oil and gas
+    hq_country: NG
+    kind: seamlesshiring
+    board: stockgapfuels
+    tracker: career
+    tier: 6h
+    url: https://stockgapfuels.seamlesshiring.com/
+    country: NG
+  sh-altschoolafrica:
+    name: AltSchool Africa
+    sector: Education
+    hq_country: NG
+    kind: seamlesshiring
+    board: altschoolafrica
+    tracker: career
+    tier: 6h
+    url: https://altschoolafrica.seamlesshiring.com/
+    country: NG
+  sh-cwg-plc:
+    name: CWG
+    sector: Software and technology
+    hq_country: NG
+    kind: seamlesshiring
+    board: cwg-plc
+    tracker: career
+    tier: 6h
+    url: https://cwg-plc.seamlesshiring.com/
+    country: NG
+  sh-vfdgroup:
+    name: VFD Group
+    sector: Financial services
+    hq_country: NG
+    kind: seamlesshiring
+    board: vfdgroup
+    tracker: career
+    tier: 6h
+    url: https://vfdgroup.seamlesshiring.com/
+    country: NG
+  sh-acacareers:
+    name: African Capital Alliance
+    sector: Investment and asset management
+    hq_country: NG
+    kind: seamlesshiring
+    board: acacareers
+    tracker: career
+    tier: 6h
+    url: https://acacareers.seamlesshiring.com/
+    country: NG
+  sh-lapocareers:
+    name: LAPO Microfinance Bank
+    sector: Banking
+    hq_country: NG
+    kind: seamlesshiring
+    board: lapocareers
+    tracker: career
+    tier: 6h
+    url: https://lapocareers.seamlesshiring.com/
+    country: NG
+  sh-groomingcentre:
+    name: Grooming Centre
+    sector: Banking
+    hq_country: NG
+    kind: seamlesshiring
+    board: groomingcentre
+    tracker: career
+    tier: 6h
+    url: https://groomingcentre.seamlesshiring.com/
+    country: NG
+  sh-infracredit:
+    name: InfraCredit
+    sector: Financial services
+    hq_country: NG
+    kind: seamlesshiring
+    board: infracredit
+    tracker: career
+    tier: 6h
+    url: https://infracredit.seamlesshiring.com/
+    country: NG
+  sh-cardinalstone:
+    name: CardinalStone
+    sector: Financial services
+    hq_country: NG
+    kind: seamlesshiring
+    board: cardinalstone
+    tracker: career
+    tier: 6h
+    url: https://cardinalstone.seamlesshiring.com/
+    country: NG
+  sh-scibng:
+    name: SCIB Nigeria
+    sector: Insurance
+    hq_country: NG
+    kind: seamlesshiring
+    board: scibng
+    tracker: career
+    tier: 6h
+    url: https://scibng.seamlesshiring.com/
+    country: NG
+  sh-piggytech:
+    name: PiggyVest
+    sector: Financial technology
+    hq_country: NG
+    kind: seamlesshiring
+    board: piggytech
+    tracker: career
+    tier: 6h
+    url: https://piggytech.seamlesshiring.com/
+    country: NG
+  sh-shuttlers:
+    name: Shuttlers
+    sector: Logistics
+    hq_country: NG
+    kind: seamlesshiring
+    board: shuttlers
+    tracker: career
+    tier: 6h
+    url: https://shuttlers.seamlesshiring.com/
+    country: NG
+  sh-carenigeria:
+    name: CARE Nigeria
+    sector: Development organisations
+    hq_country: US
+    kind: seamlesshiring
+    board: carenigeria
+    tracker: career
+    tier: 6h
+    url: https://carenigeria.seamlesshiring.com/
+    country: NG
+    org_type: ngo
+  sh-tradedepot:
+    name: TradeDepot
+    sector: Financial technology
+    hq_country: NG
+    kind: seamlesshiring
+    board: tradedepot
+    tracker: career
+    tier: 6h
+    url: https://tradedepot.seamlesshiring.com/
+    country: NG
+  sh-lbs:
+    name: Lagos Business School
+    sector: Education
+    hq_country: NG
+    kind: seamlesshiring
+    board: lbs
+    tracker: career
+    tier: 6h
+    url: https://lbs.seamlesshiring.com/
+    country: NG
+    org_type: university
+  sh-reliancehealth:
+    name: Reliance Health
+    sector: Healthcare
+    hq_country: NG
+    kind: seamlesshiring
+    board: reliancehealth
+    tracker: career
+    tier: 6h
+    url: https://reliancehealth.seamlesshiring.com/
+    country: NG
+  sh-isnmedical:
+    name: ISN Medical
+    sector: Healthcare
+    hq_country: NG
+    kind: seamlesshiring
+    board: isnmedical
+    tracker: career
+    tier: 6h
+    url: https://isnmedical.seamlesshiring.com/
+    country: NG
+  sh-canarypointholding:
+    name: Canary Point Holding
+    sector: Financial services
+    hq_country: NG
+    kind: seamlesshiring
+    board: canarypointholding
+    tracker: career
+    tier: 6h
+    url: https://canarypointholding.seamlesshiring.com/
+    country: NG
+  sh-letshego:
+    name: Letshego
+    sector: Financial services
+    hq_country: BW
+    kind: seamlesshiring
+    board: letshego
+    tracker: career
+    tier: 6h
+    url: https://letshego.seamlesshiring.com/
+    country: NG
+    locations: [Nigeria]
+
+  # Workable: many Nigerian banks, energy, FMCG and tech firms post here first.
+  wk-kuda:
+    name: Kuda
+    sector: Financial technology
+    kind: workable
+    board: kuda
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/kuda/
+    locations: [Nigeria]
+  wk-fairmoney:
+    name: FairMoney
+    sector: Financial technology
+    kind: workable
+    board: fairmoney
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/fairmoney/
+    locations: [Nigeria]
+  wk-renmoney:
+    name: Renmoney
+    sector: Financial technology
+    hq_country: NG
+    kind: workable
+    board: renmoney
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/renmoney/
+    locations: [Nigeria]
+  wk-helium-health:
+    name: Helium Health
+    sector: Healthcare
+    hq_country: NG
+    kind: workable
+    board: helium-health
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/helium-health/
+    locations: [Nigeria]
+  wk-piggyvest:
+    name: PiggyVest
+    sector: Financial technology
+    hq_country: NG
+    kind: workable
+    board: piggyvest
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/piggyvest/
+    locations: [Nigeria]
+  wk-teamapt:
+    name: Moniepoint (TeamApt)
+    sector: Financial technology
+    hq_country: NG
+    org_name: Moniepoint
+    kind: workable
+    board: teamapt
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/teamapt/
+    locations: [Nigeria]
+  wk-interswitch-group:
+    name: Interswitch
+    sector: Financial technology
+    hq_country: NG
+    kind: workable
+    board: interswitch-group
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/interswitch-group/
+    locations: [Nigeria]
+  wk-sundry-foods:
+    name: Sundry Foods
+    sector: FMCG
+    hq_country: NG
+    kind: workable
+    board: sundry-foods
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/sundry-foods/
+    locations: [Nigeria]
+  wk-sterling-bank:
+    name: Sterling Bank
+    sector: Banking
+    hq_country: NG
+    kind: workable
+    board: sterling-bank
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/sterling-bank/
+    locations: [Nigeria]
+  wk-fcmb:
+    name: FCMB
+    sector: Banking
+    hq_country: NG
+    kind: workable
+    board: fcmb
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/fcmb/
+    locations: [Nigeria]
+  wk-cellulant:
+    name: Cellulant
+    sector: Financial technology
+    kind: workable
+    board: cellulant
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/cellulant/
+    locations: [Nigeria]
+  wk-ikeja-electric:
+    name: Ikeja Electric
+    sector: Energy
+    hq_country: NG
+    kind: workable
+    board: ikeja-electric
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/ikeja-electric/
+    locations: [Nigeria]
+  wk-terragon:
+    name: Terragon
+    sector: Software and technology
+    hq_country: NG
+    kind: workable
+    board: terragon
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/terragon/
+    locations: [Nigeria]
+  wk-the-workforce-group:
+    name: Workforce Group
+    sector: Consulting
+    hq_country: NG
+    kind: workable
+    board: the-workforce-group
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/the-workforce-group/
+    locations: [Nigeria]
+  wk-thrive-agric:
+    name: Thrive Agric
+    sector: Agriculture
+    hq_country: NG
+    kind: workable
+    board: thrive-agric
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/thrive-agric/
+    locations: [Nigeria]
+  wk-babban-gona:
+    name: Babban Gona
+    sector: Agriculture
+    hq_country: NG
+    kind: workable
+    board: babban-gona
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/babban-gona/
+    locations: [Nigeria]
+    active: false   # Dec 2026: the Workable account is empty; they post on Zoho Recruit (babban-gona)
+  wk-chowdeck:
+    name: Chowdeck
+    sector: Logistics
+    hq_country: NG
+    kind: workable
+    board: chowdeck
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/chowdeck/
+    locations: [Nigeria]
+    active: false   # Dec 2026: the Workable account is empty; they post on chowdeck (BambooHR)
+  wk-daystar-power:
+    name: Daystar Power
+    sector: Energy
+    kind: workable
+    board: daystar-power
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/daystar-power/
+    locations: [Nigeria]
+  wk-sahara-group:
+    name: Sahara Group
+    sector: Energy
+    hq_country: NG
+    kind: workable
+    board: sahara-group
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/sahara-group/
+    locations: [Nigeria]
+  wk-lafarge-africa:
+    name: Lafarge Africa
+    sector: Manufacturing
+    hq_country: NG
+    kind: workable
+    board: lafarge-africa
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/lafarge-africa/
+    locations: [Nigeria]
+  wk-jumia:
+    name: Jumia
+    sector: Software and technology
+    kind: workable
+    board: jumia
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/jumia/
+    locations: [Nigeria]
+  wk-moove:
+    name: Moove
+    sector: Financial technology
+    kind: workable
+    board: moove
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/moove/
+    locations: [Nigeria]
+  wk-sabi:
+    name: Sabi
+    sector: Software and technology
+    hq_country: NG
+    kind: workable
+    board: sabi
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/sabi/
+    locations: [Nigeria]
+  wk-mono:
+    name: Mono
+    sector: Financial technology
+    hq_country: NG
+    kind: workable
+    board: mono
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/mono/
+    locations: [Nigeria]
+    active: false   # Dec 2026: the Workable account is empty; they post on mono (Breezy)
+  wk-leadway:
+    name: Leadway Assurance
+    sector: Financial services
+    hq_country: NG
+    kind: workable
+    board: leadway
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/leadway/
+    locations: [Nigeria]
+  wk-arm:
+    name: ARM
+    sector: Financial services
+    hq_country: NG
+    kind: workable
+    board: arm
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/arm/
+    locations: [Nigeria]
+  wk-stanbic-ibtc:
+    name: Stanbic IBTC
+    sector: Banking
+    hq_country: NG
+    kind: workable
+    board: stanbic-ibtc
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/stanbic-ibtc/
+    locations: [Nigeria]
+  wk-coronation:
+    name: Coronation
+    sector: Financial services
+    hq_country: NG
+    kind: workable
+    board: coronation
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/coronation/
+    locations: [Nigeria]
+
+  # --- Found by source discovery, checked live (December 2026) -------------------
+  # Boards `python -m gradtrakka.discover` found on the employers' own websites, each
+  # answered the CI probe. Job-post sitemaps hold only job pages; enrich reads each new
+  # page's JobPosting data for the real title, dates and place (and the location filter
+  # runs after that). Julius Berger's board is the group's, so it keeps Nigerian jobs only.
+  julius-berger:
+    name: Julius Berger Nigeria
+    tracker: career
+    tier: fast
+    sector: Construction
+    hq_country: NG
+    website: https://www.julius-berger.com
+    kind: recruitee
+    url: https://juliusbergerinternationalgmbh.recruitee.com
+    board: juliusbergerinternationalgmbh
+    locations: [Nigeria]
+  nigerdock:
+    name: Nigerdock
+    tracker: career
+    tier: fast
+    sector: Engineering
+    hq_country: NG
+    website: https://www.nigerdock.com
+    kind: bamboohr
+    url: https://nigerdock.bamboohr.com/careers
+    board: nigerdock
+  iita:
+    name: International Institute of Tropical Agriculture
+    tracker: career
+    tier: fast
+    sector: Research and education
+    org_type: research_institute
+    website: https://www.iita.org
+    locations: [Nigeria]
+    kind: workable
+    url: https://apply.workable.com/iita
+    board: iita
+  oando:
+    name: Oando
+    tracker: career
+    tier: fast
+    sector: Oil and gas
+    hq_country: NG
+    website: https://www.oandoplc.com
+    kind: breezy
+    url: https://oando.breezy.hr
+    board: oando
+  mono:
+    name: Mono
+    tracker: career
+    tier: fast
+    sector: Financial technology
+    hq_country: NG
+    website: https://mono.co
+    kind: breezy
+    url: https://mono9eu.breezy.hr
+    board: mono9eu
+  chowdeck:
+    name: Chowdeck
+    tracker: career
+    tier: fast
+    sector: Logistics
+    hq_country: NG
+    website: https://chowdeck.com
+    kind: bamboohr
+    url: https://chowdeck.bamboohr.com/careers
+    board: chowdeck
+  air-peace:
+    name: Air Peace
+    tracker: career
+    tier: fast
+    sector: Aviation
+    hq_country: NG
+    website: https://www.flyairpeace.com
+    kind: sitemap
+    url: https://flyairpeace.com/wp-sitemap-posts-jobs-1.xml
+    enrich: true
+  united-nigeria-airlines:
+    name: United Nigeria Airlines
+    tracker: career
+    tier: fast
+    sector: Aviation
+    hq_country: NG
+    website: https://www.flyunitednigeria.com
+    kind: sitemap
+    url: https://flyunitednigeria.com/wp-sitemap-posts-job-1.xml
+    enrich: true
+  lagos-business-school:
+    name: Lagos Business School
+    tracker: career
+    tier: hourly
+    sector: Education
+    hq_country: NG
+    org_type: university
+    website: https://www.lbs.edu.ng
+    kind: sitemap
+    url: https://www.lbs.edu.ng/job_listing-sitemap.xml
+    enrich: true
+  pz-cussons-nigeria:
+    name: PZ Cussons Nigeria
+    tracker: career
+    tier: hourly
+    sector: FMCG
+    website: https://www.pzcussons.com
+    locations: [Nigeria]
+    kind: sitemap
+    url: https://www.pzcussons.com/pz_job-sitemap.xml
+    enrich: true
+  halliburton:
+    name: Halliburton
+    tracker: career
+    tier: hourly
+    sector: Oil and gas
+    locations: [Nigeria]
+    website: https://jobs.halliburton.com
+    kind: html
+    url: https://jobs.halliburton.com/search/?q=&locationsearch=Nigeria&sortColumn=referencedate&sortDirection=desc
+    link_pattern: "/job/"
+  sap-africa:
+    name: SAP Africa
+    tracker: career
+    tier: hourly
+    sector: Software and technology
+    locations: [Nigeria]
+    website: https://jobs.sap.com
+    kind: html
+    url: https://jobs.sap.com/search/?q=&locationsearch=Nigeria&sortColumn=referencedate&sortDirection=desc
+    link_pattern: "/job/"
+  # --- Zoho Recruit and Oracle Recruiting (readers added in Phase 3, probed Dec 2026) --
+  # Zoho career pages are ~1.8 MB each, so they stay hourly rather than fast.
+  gtco:
+    name: Guaranty Trust Holding Company (GTCO)
+    tracker: career
+    tier: hourly
+    sector: Banking
+    hq_country: NG
+    website: https://www.gtcoplc.com
+    kind: zoho
+    url: https://gtcoplc.zohorecruit.com/jobs/Careers
+  polaris-bank:
+    name: Polaris Bank
+    tracker: career
+    tier: hourly
+    sector: Banking
+    hq_country: NG
+    website: https://www.polarisbanklimited.com
+    kind: zoho
+    url: https://polarisbanklimited.zohorecruit.com/jobs/Careers
+  babban-gona:
+    name: Babban Gona
+    tracker: career
+    tier: hourly
+    sector: Agriculture
+    hq_country: NG
+    website: https://babbangona.com
+    kind: zoho
+    url: https://babbangona.zohorecruit.com/jobs/Careers
+  ecobank-nigeria:
+    name: Ecobank Nigeria
+    organisation: Ecobank
+    tracker: career
+    tier: hourly
+    sector: Banking
+    locations: [Nigeria]
+    website: https://ecobank.com
+    kind: oracle
+    url: https://fa-emqf-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1004
+  heirs-energies:
+    name: Heirs Energies
+    tracker: career
+    tier: hourly
+    sector: Oil and gas
+    hq_country: NG
+    website: https://heirsenergies.com
+    kind: oracle
+    url: https://fa-eurt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2004
+  # --- 2026-12-19 sector sweep: boards Discover found on the employers' own sites ---------
+  mtn-nigeria:
+    name: MTN Nigeria
+    tracker: career
+    tier: hourly
+    sector: Telecommunications
+    hq_country: NG
+    website: https://www.mtn.ng
+    kind: oracle
+    url: https://ehle.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1
+    locations: [Nigeria]
+  wpp-media:
+    name: WPP Media
+    tracker: career
+    tier: hourly
+    sector: Advertising and marketing
+    website: https://www.wppmedia.com
+    locations: [Nigeria]
+    kind: greenhouse
+    url: https://boards.greenhouse.io/wppmedia
+    board: wppmedia
+  verod:
+    name: Verod Capital
+    tracker: career
+    tier: 6h
+    sector: Investment and asset management
+    hq_country: NG
+    website: https://www.verod.com
+    kind: bamboohr
+    url: https://verodcapitalmanagement.bamboohr.com/careers
+    board: verodcapitalmanagement
+  raenest:
+    name: Raenest
+    tracker: career
+    tier: hourly
+    sector: Financial technology
+    hq_country: NG
+    website: https://www.raenest.com
+    kind: bamboohr
+    url: https://raenest.bamboohr.com/careers
+    board: raenest
+  grey-finance:
+    name: Grey
+    tracker: career
+    tier: hourly
+    sector: Financial technology
+    hq_country: NG
+    website: https://grey.co
+    kind: bamboohr
+    url: https://grey.bamboohr.com/careers
+    board: grey
+  cardinalstone:
+    name: CardinalStone
+    tracker: career
+    tier: hourly
+    sector: Investment and asset management
+    hq_country: NG
+    website: https://www.cardinalstone.com
+    kind: sitemap
+    url: https://cardinalstone.com/awsm_job_openings-sitemap.xml
+    enrich: true
+  technip-energies:
+    name: Technip Energies
+    tracker: career
+    tier: 6h
+    sector: Oil and gas
+    website: https://www.ten.com
+    locations: [Nigeria]
+    kind: oracle
+    url: https://hcxg.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1
+  marriott-nigeria:
+    name: Marriott (Lagos and Abuja)
+    org_name: Marriott (Lagos and Abuja)
+    tracker: career
+    tier: 6h
+    sector: Hospitality
+    website: https://careers.marriott.com
+    locations: [Nigeria]
+    kind: oracle
+    url: https://ejwl.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX
+  nov:
+    name: NOV
+    tracker: career
+    tier: 6h
+    sector: Oil and gas
+    website: https://www.nov.com
+    locations: [Nigeria]
+    kind: oracle
+    url: https://egay.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001
+  crs-nigeria:
+    name: Catholic Relief Services Nigeria
+    tracker: career
+    tier: 6h
+    sector: Development organisations
+    org_type: development_org
+    website: https://www.crs.org
+    locations: [Nigeria]
+    kind: oracle
+    url: https://eipn.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1
+
+  dla-piper-africa-nigeria:
+    name: DLA Piper Africa (Nigeria)
+    tracker: career
+    tier: 6h
+    hq_country: NG
+    website: https://www.dlapiperafrica.com
+    sector: Legal
+    kind: sitemap
+    url: https://www.dlapiperafrica.com/sitemap.xml
+    link_pattern: "/nigeria/careers/20\\d\\d/"
+    enrich: true
+
+  # --- 2026-12-19 sector sweep: careers pages that list each job as a link (Peek) ---------
+  renaissance-africa-energy:
+    name: Renaissance Africa Energy
+    sector: Oil and gas
+    hq_country: NG
+    website: https://www.renaissanceafrica.com
+    kind: html            # flair.hr career site; each position is a /positions/<id> link
+    tracker: career
+    tier: hourly
+    url: https://renaissanceafricacom.careers.flair.hr/
+    link_pattern: "/positions/"
+  avon-hmo:
+    name: Avon HMO
+    sector: Healthcare
+    hq_country: NG
+    website: https://avonhealthcare.com
+    kind: html
+    tracker: career
+    tier: 6h
+    url: https://avonhealthcare.com/careers/
+    link_pattern: "avonhealthcare\\.com/careers/[a-z0-9-]+/?$"
+  covenant-university-jobs:
+    name: Covenant University
+    sector: Education
+    hq_country: NG
+    org_type: university
+    website: https://covenantuniversity.edu.ng
+    kind: html
+    tracker: career
+    tier: daily
+    url: https://careers.covenantuniversity.edu.ng/jobs/
+    link_pattern: "/job/[a-z0-9-]+/?$"
+  # Graduate programme pages that open once a year: a change in the text is the alert.
+  nnpc-graduate-recruitment:
+    name: NNPC graduate trainee recruitment
+    organisation: NNPC Limited
+    org_name: NNPC Limited
+    sector: Oil and gas
+    hq_country: NG
+    kind: page
+    tracker: career
+    tier: daily
+    url: https://careers.nnpcgroup.com/eligibility
+    closed_notice: Application submission is now closed
+  kpmg-nigeria-graduate:
+    name: KPMG Nigeria graduate trainee and internship programmes
+    organisation: KPMG Nigeria
+    org_name: KPMG Nigeria
+    sector: Consulting
+    hq_country: NG
+    kind: page
+    tracker: career
+    tier: daily
+    url: https://apps.ng.kpmg.com/careers/team.html
+    # Its trainee page says "Application closes 6th of March 2026"; that call came out in February.
+    closed_until: 2027-02-01
+  custodian-graduate:
+    name: Custodian graduate trainee programme
+    organisation: Custodian Investment
+    org_name: Custodian Investment
+    sector: Insurance
+    hq_country: NG
+    kind: page
+    tracker: career
+    tier: daily
+    url: https://custodianplc.com.ng/graduate-trainee-program/
+    # Last round: July 2025 (job sites). No sign of a 2026 one, and the page gives no dates.
+    closed_until: 2027-06-01
+
+  # ---------------------------------------------------------------------------
+  # Study tracker. Same caveat: URLs and link patterns are a starter set that has
+  # not been confirmed live; a broken one shows up as a failed check.
+  #
+  # kind: html  = a listing page; each matching link is one opportunity
+  #               (link_pattern = regex on the URL, link_keywords = words in the link text)
+  # kind: page  = a single programme page; a change in its text is an "updated" alert
+  # kind: rss   = an RSS or Atom feed
+
+  # --- Nigerian institutions (selected: Dec 2026) -------------
+  lbs-scholarships:
+    name: Lagos Business School MBA scholarships
+    organisation: Lagos Business School
+    kind: page
+    tracker: study
+    tier: daily
+    country: NG
+    category: scholarship
+    url: https://registration.lbs.edu.ng/scholarship-faqs
+    active: false   # Dec 2026: the site's TLS certificate has expired; lbs-news covers LBS
+  lbs-news:
+    name: Lagos Business School MBA news
+    organisation: Lagos Business School
+    kind: html
+    tracker: study
+    tier: daily
+    country: NG
+    url: https://www.lbs.edu.ng/category/mba/
+    link_keywords: [scholarship, scholars, fund, applications]
+  miva-scholarships:
+    name: Miva Open University scholarships
+    organisation: Miva Open University
+    kind: page
+    tracker: study
+    tier: daily
+    country: NG
+    category: scholarship
+    url: https://miva.university/students-scholarship/
+  nexford-scholarships:
+    name: Nexford University scholarships
+    organisation: Nexford University
+    kind: page   # the list is drawn by JavaScript, so watch the page for changes
+    tracker: study
+    tier: daily
+    country: NG
+    category: scholarship
+    url: https://www.nexford.edu/scholarships
+
+  daad-database:
+    name: DAAD scholarship database
+    organisation: DAAD
+    kind: html
+    tracker: study
+    tier: daily
+    country: DE
+    url: https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/
+    link_pattern: "detail="
+    # 2026-12: answers 403 from a web firewall. We don't work around it.
+    active: false
+  daad-epos:
+    name: DAAD EPOS development-related postgraduate courses
+    organisation: DAAD
+    kind: page
+    tracker: study
+    tier: daily
+    country: DE
+    category: scholarship
+    url: https://www.daad.de/en/information-services-for-higher-education-institutions/further-information-on-daad-programmes/epos/
+    # 2026-12: answers 403 from a web firewall. We don't work around it.
+    active: false
+  # Every Erasmus Mundus Joint Master is a funded master's, so these lists keep every item
+  # (keep_all) and each user's feed decides what fits them. Until 2026-12 this read only
+  # the catalogue's first page through an engineering keyword filter (14 of ~220).
+  erasmus-mundus-catalogue:
+    name: Erasmus Mundus Joint Masters catalogue
+    organisation: European Commission (EACEA)
+    kind: eacea
+    tracker: study
+    tier: 6h
+    category: erasmus_mundus
+    keep_all: true
+    # The first full read finds ~200 programmes we never stored. They are old, not news,
+    # so that read is a fresh baseline (no alerts); programmes added after it alert.
+    rebaseline: 2026-12-17
+    url: https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en
+  # Consortium application portals (Tchooz/eMundus). New programmes open applications here
+  # weeks before EACEA lists them; this is where X accounts copy the links from.
+  # To add one: find <name>.tchooz.app, check its home page lists "Closing:" rounds.
+  tchooz-smart-sustaincheme:
+    name: Erasmus Mundus Smart Chemical Engineering for Sustainable Development (Smart SustainChemE)
+    organisation: Smart SustainChemE consortium (Université de Lorraine, UHasselt)
+    kind: tchooz
+    tracker: study
+    tier: hourly
+    category: erasmus_mundus
+    keep_all: true
+    url: https://smart-sustaincheme.tchooz.app/
+  tchooz-spacemed:
+    name: Erasmus Mundus SpaceMed (space physiology and medicine)
+    organisation: SpaceMed consortium
+    kind: tchooz
+    tracker: study
+    tier: hourly
+    category: erasmus_mundus
+    keep_all: true
+    url: https://apply-space-med.tchooz.app/
+  tchooz-emmir:
+    name: Erasmus Mundus European Master in Migration and Intercultural Relations (EMMIR)
+    organisation: EMMIR consortium
+    kind: tchooz
+    tracker: study
+    tier: hourly
+    category: erasmus_mundus
+    keep_all: true
+    url: https://emmir.tchooz.app/
+  tchooz-membiomed:
+    name: Erasmus Mundus MemBioMed (biomembranes)
+    organisation: MemBioMed consortium (Université Côte d'Azur)
+    kind: tchooz
+    tracker: study
+    tier: hourly
+    category: erasmus_mundus
+    keep_all: true
+    url: https://cotedazur-master-membiomed.tchooz.app/
+  chevening:
+    name: Chevening Scholarships
+    organisation: UK Government (FCDO)
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.chevening.org/scholarships/
+    # The main page only says "fully-funded"; this page lists what is actually paid.
+    funding_url: https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/
+    # The page above never says so, but /scholarship/nigeria/ does: 2027-2028 is closed (checked
+    # 22 Dec 2026). No date given for the next round; it usually opens in August.
+    closed_until: 2027-08-01
+  commonwealth-masters:
+    name: Commonwealth Master's Scholarships
+    organisation: Commonwealth Scholarship Commission in the UK
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/
+  commonwealth-phd:
+    name: Commonwealth PhD Scholarships
+    organisation: Commonwealth Scholarship Commission in the UK
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-phd-scholarships/
+  mastercard-foundation-scholars:
+    name: Mastercard Foundation Scholars Program
+    organisation: Mastercard Foundation
+    kind: page
+    tracker: study
+    tier: daily
+    category: scholarship
+    url: https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/
+  turkiye-burslari:
+    name: Türkiye Burslari scholarships
+    organisation: Türkiye Scholarships (YTB)
+    kind: page
+    tracker: study
+    tier: daily
+    country: TR
+    category: scholarship
+    url: https://www.turkiyeburslari.gov.tr/
+    closed_until: 2027-01-10   # 2026 closed 20 Feb; its calendar opens each year on 10 January
+  stipendium-hungaricum:
+    name: Stipendium Hungaricum
+    organisation: Tempus Public Foundation
+    kind: page
+    tracker: study
+    tier: daily
+    country: HU
+    category: scholarship
+    url: https://stipendiumhungaricum.hu/
+  gates-cambridge:
+    name: Gates Cambridge Scholarship
+    organisation: Gates Cambridge Trust
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.gatescambridge.org/apply/
+  rhodes-west-africa:
+    name: Rhodes Scholarship for West Africa
+    organisation: Rhodes Trust
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://www.rhodeshouse.ox.ac.uk/scholarships/applications/west-africa/
+  knight-hennessy:
+    name: Knight-Hennessy Scholars
+    organisation: Stanford University
+    kind: page
+    tracker: study
+    tier: daily
+    country: US
+    category: scholarship
+    url: https://knight-hennessy.stanford.edu/
+    closed_until: 2027-07-01   # 2027 cohort closed 6 Oct 2026; 2028 opens "in summer 2027"
+  swedish-institute:
+    name: Swedish Institute Scholarships for Global Professionals
+    organisation: Swedish Institute
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/
+  mext:
+    name: MEXT Japanese Government Scholarship
+    organisation: Government of Japan (MEXT)
+    kind: page
+    tracker: study
+    tier: daily
+    country: JP
+    category: scholarship
+    url: https://www.studyinjapan.go.jp/en/planning/scholarship/
+  gks:
+    name: Global Korea Scholarship (graduate)
+    organisation: NIIED, Korea
+    kind: page
+    tracker: study
+    tier: daily
+    country: KR
+    category: scholarship
+    url: https://www.studyinkorea.go.kr/en/scholarship/Gks1NoticeList.do
+  # 2026-12-20: added from a reviewed 2027 guide for Nigerian applicants. Each URL is the
+  # funder's own page; the guide was only used to find them. Year-specific URLs (KU Leuven,
+  # Iceland, the Nigerian ministry's Stipendium Hungaricum notice) need a new URL each round.
+  ptdf-overseas:
+    name: PTDF Overseas Postgraduate Scholarship
+    organisation: Petroleum Technology Development Fund (PTDF)
+    kind: page
+    tracker: study
+    tier: daily
+    category: scholarship
+    url: https://scholarship.ptdf.gov.ng/
+    closed_until: 2027-01-15   # 2026 closed 27 Feb; the last call was posted on 18 January
+  stipendium-hungaricum-nigeria:
+    name: Stipendium Hungaricum (Nigeria nomination, Federal Ministry of Education)
+    organisation: Federal Ministry of Education, Nigeria
+    kind: page
+    tracker: study
+    tier: daily
+    country: HU
+    category: scholarship
+    url: https://education.gov.ng/stipendium-hungaricum-scholarship-2027-2028-academic-year/
+  si-pioneering-women-stem:
+    name: SI Scholarship Pioneering Women in STEM
+    organisation: Swedish Institute
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://si.se/en/apply/scholarships/pioneering-women-in-stem/
+    # 2026-12-20: from GitHub Actions this URL gives "Network is unreachable" (twice), though
+    # the other si.se page answers. Off until the probe reaches it.
+    active: false
+  karolinska-global-masters:
+    name: KI Global Master's Scholarships
+    organisation: Karolinska Institutet
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://education.ki.se/bachelors-masters-studies/scholarships/the-ki-global-masters-scholarships-for-fee-paying-students
+  kuleuven-africa:
+    name: KU Leuven Scholarship for Africa
+    organisation: KU Leuven
+    kind: page
+    tracker: study
+    tier: daily
+    country: BE
+    category: scholarship
+    url: https://www.kuleuven.be/scholarships/year/2027-2028/ku-leuven-scholarship-for-africa
+  kaist-international:
+    name: KAIST Scholarship for international graduate students
+    organisation: KAIST
+    kind: page
+    tracker: study
+    tier: daily
+    country: KR
+    category: scholarship
+    url: https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship
+  bi-future-african-leader:
+    name: BI Future African Leader Scholarship
+    organisation: BI Norwegian Business School
+    kind: page
+    tracker: study
+    tier: daily
+    country: "NO"
+    category: scholarship
+    url: https://www.bi.no/en/programmes-and-individual-courses/scholarships/future-african-leader-scholarship
+  iceland-non-eea:
+    name: University of Iceland tuition waivers for non-EEA master's students
+    organisation: University of Iceland
+    kind: page
+    tracker: study
+    tier: daily
+    country: IS
+    category: scholarship
+    url: https://english.hi.is/news/university-iceland-offers-scholarships-non-eeaefta-students
+  paris-saclay-masters:
+    name: Université Paris-Saclay International Master's Scholarships
+    organisation: Université Paris-Saclay
+    kind: page
+    tracker: study
+    tier: daily
+    country: FR
+    category: scholarship
+    url: https://www.universite-paris-saclay.fr/en/admission/bourses-et-aides-financieres/international-masters-scholarships-program
+  eiffel:
+    name: France Excellence Eiffel Scholarship
+    organisation: Campus France
+    kind: page
+    tracker: study
+    tier: daily
+    country: FR
+    category: scholarship
+    url: https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program
+  vilnius-fee-waiver:
+    name: Vilnius University tuition fee waiver for master's studies
+    organisation: Vilnius University
+    kind: page
+    tracker: study
+    tier: daily
+    country: LT
+    category: scholarship
+    url: https://www.vu.lt/en/students/scholarships-and-funding/tuition-fee-waiver-for-full-time-master-degree-studies
+  # Erasmus Mundus programmes the catalogue may lag on; their own funding pages.
+  em-each-tartu:
+    name: Erasmus Mundus EACH, Excellence in Analytical Chemistry (University of Tartu)
+    organisation: EACH consortium (University of Tartu)
+    kind: page
+    tracker: study
+    tier: daily
+    country: EE
+    category: erasmus_mundus
+    url: https://each.ut.ee/EACH/tuition-fees-scholarships/
+  em-waves:
+    name: Erasmus Mundus WAVES+ (acoustics and vibrations)
+    organisation: WAVES+ consortium
+    kind: page
+    tracker: study
+    tier: daily
+    category: erasmus_mundus
+    url: https://www.msc-waves.eu/fees-and-funding
+  em-choreomundus:
+    name: Erasmus Mundus Choreomundus (dance knowledge and heritage)
+    organisation: Choreomundus consortium
+    kind: page
+    tracker: study
+    tier: daily
+    category: erasmus_mundus
+    url: https://choreomundus.org/for-applicants/funding/
+  # Scholarships open to Nigerians, round 2 (2026-12-21): official pages, each answered
+  # the source check from GitHub's servers. Funding labels come from the page text (strict rules).
+  commonwealth-shared:
+    name: Commonwealth Shared Scholarships
+    organisation: Commonwealth Scholarship Commission in the UK
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/
+  twas-phd:
+    name: TWAS PhD Fellowships
+    organisation: TWAS
+    kind: page
+    tracker: study
+    tier: daily
+    country: IT
+    category: scholarship
+    url: https://twas.org/opportunities/fellowships/phd
+  anso-cas-twas-phd:
+    name: ANSO-CAS-TWAS/UNESCO PhD Scholarship
+    organisation: Alliance of International Science Organizations (ANSO)
+    kind: page
+    tracker: study
+    tier: daily
+    country: CN
+    category: scholarship
+    url: https://twas.org/opportunity/anso-cas-twasunesco-phd-scholarship
+  jj-wbgsp:
+    name: Joint Japan/World Bank Graduate Scholarship Program
+    organisation: World Bank
+    kind: page
+    tracker: study
+    tier: daily
+    country: US
+    category: scholarship
+    url: https://www.worldbank.org/en/programs/scholarships/jj-wbgsp
+  goi-ies:
+    name: Government of Ireland International Education Scholarships
+    organisation: Higher Education Authority (Ireland)
+    kind: page
+    tracker: study
+    tier: daily
+    country: IE
+    category: scholarship
+    url: https://hea.ie/policy/international-education/goi-ies/
+  invest-your-talent-italy:
+    name: Invest Your Talent in Italy
+    organisation: Italian Ministry of Foreign Affairs
+    kind: page
+    tracker: study
+    tier: daily
+    country: IT
+    category: scholarship
+    url: https://investyourtalent.esteri.it/SitoIYT/EN/current-call
+  owsd-phd:
+    name: OWSD PhD Fellowships for women scientists
+    organisation: OWSD
+    kind: page
+    tracker: study
+    tier: daily
+    country: IT
+    category: scholarship
+    url: https://owsd.net/phd-fellowships
+    closed_notice: OWSD regrets there will be no call for PhD applications
+  aims-masters:
+    name: AIMS Master's in Mathematical Sciences
+    organisation: African Institute for Mathematical Sciences
+    kind: page
+    tracker: study
+    tier: daily
+    country: GH
+    category: scholarship
+    url: https://aims.edu.gh/application/masters-in-mathematical-sciences-application/
+  mandela-rhodes:
+    name: Mandela Rhodes Scholarship
+    organisation: Mandela Rhodes Foundation
+    kind: page
+    tracker: study
+    tier: daily
+    country: ZA
+    category: scholarship
+    url: https://www.mandelarhodes.org/scholarship/apply/
+    closed_until: 2027-03-09   # 2027 closed; Class of 2028 opens 9 March 2027
+  schwarzman:
+    name: Schwarzman Scholars
+    organisation: Schwarzman Scholars
+    kind: page
+    tracker: study
+    tier: daily
+    country: CN
+    category: scholarship
+    url: https://www.schwarzmanscholars.org/admissions/
+    closed_until: 2027-04-01   # 2027-28 class closed; 2028-29 opens April 2027
+  holland-scholarship:
+    name: Holland Scholarship
+    organisation: Nuffic / Dutch universities
+    kind: page
+    tracker: study
+    tier: daily
+    country: NL
+    category: scholarship
+    url: https://www.studyinnl.org/finances/holland-scholarship
+  eth-esop:
+    name: ETH Zurich Excellence Scholarship & Opportunity Programme
+    organisation: ETH Zurich
+    kind: page
+    tracker: study
+    tier: daily
+    country: CH
+    category: scholarship
+    url: https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarship.html
+  boell-scholarships:
+    name: Heinrich Böll Foundation scholarships
+    organisation: Heinrich Böll Foundation
+    kind: page
+    tracker: study
+    tier: daily
+    country: DE
+    category: scholarship
+    url: https://www.boell.de/en/scholarships
+  leiden-lexs:
+    name: Leiden Excellence Scholarship (LExS)
+    organisation: Leiden University
+    kind: page
+    tracker: study
+    tier: daily
+    country: NL
+    category: scholarship
+    url: https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs
+  lund-global:
+    name: Lund University Global Scholarship
+    organisation: Lund University
+    kind: page
+    tracker: study
+    tier: daily
+    country: SE
+    category: scholarship
+    url: https://www.lunduniversity.lu.se/study/admission-degree-studies/scholarships-and-awards/lund-university-global-scholarship
+  aalto-scholarships:
+    name: Aalto University scholarships for master's students
+    organisation: Aalto University
+    kind: page
+    tracker: study
+    tier: daily
+    country: FI
+    category: scholarship
+    url: https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees
+  aalto-chem-scholarship:
+    name: Aalto School of Chemical Engineering scholarship for international students
+    organisation: Aalto University
+    kind: page
+    tracker: study
+    tier: daily
+    country: FI
+    category: scholarship
+    url: https://www.aalto.fi/en/grants-and-awards/scholarship-for-international-students-in-the-school-of-chemical-engineering
+    closed_until: 2027-05-01   # its page: "usually in May, to be announced later"
+  jobs-ac-uk-studentships:
+    name: jobs.ac.uk studentships (engineering)
+    organisation: jobs.ac.uk
+    kind: rss
+    tracker: study
+    tier: 6h
+    country: GB
+    require_domain: true
+    url: https://www.jobs.ac.uk/jobs/studentships/?format=rss
+    # 2026-12: the ?format=rss URL now returns the HTML listing page; no feed is offered.
+    active: false
