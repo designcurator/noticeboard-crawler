@@ -2585,7 +2585,9 @@ sources:
     country: SE
     category: scholarship
     url: https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students/
-    # Checked 24 Dec 2026: includes Avancez, IPOET and Adlerbert; closes mid-January 2027.
+    deadline: 2027-01-15
+    # Checked 24 Dec 2026: includes Avancez, IPOET and Adlerbert. The page says "mid-January 2027"
+    # and the programme application deadline, which is 15 January, not the 1 February papers date.
   uppsala-scholarships:
     name: Uppsala University master's scholarships (Global and Anders Wall)
     organisation: Uppsala University
