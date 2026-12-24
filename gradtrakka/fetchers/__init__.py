@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import ssl
+from pathlib import Path
+
 import httpx
 
 from .. import USER_AGENT
@@ -35,12 +38,25 @@ PARSERS = {
 }
 
 
+INTERMEDIATES = Path(__file__).parent.parent / "intermediates.pem"
+
+
+def tls_context() -> ssl.SSLContext:
+    """The normal certificate checks, plus the intermediates some sites forget to send."""
+    ctx = httpx.create_ssl_context()
+    ctx.load_verify_locations(cafile=str(INTERMEDIATES))
+    # An intermediate may link a site to a trusted root but never be trusted by itself.
+    ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    return ctx
+
+
 def make_client(transport: httpx.BaseTransport | None = None) -> httpx.Client:
     return httpx.Client(
         headers={"User-Agent": USER_AGENT},
         timeout=20,
         follow_redirects=True,
         transport=transport,
+        verify=tls_context(),
     )
 
 

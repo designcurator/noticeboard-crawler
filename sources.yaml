@@ -1870,8 +1870,7 @@ sources:
     category: scholarship
     url: https://csr-ngscholarship.totalenergies.com/scholarships/tis
     # Checked 23 Dec 2026: Nigerians only; 2027/2028 closes 31 Jan 2027.
-    # Off: the site doesn't send its full certificate chain, so the crawler can't verify it.
-    active: false
+    # The site leaves out a certificate; gradtrakka/intermediates.pem supplies it.
   ughe-mastercard:
     name: Mastercard Foundation Scholars at UGHE (MSc in Global Health Delivery)
     organisation: University of Global Health Equity
