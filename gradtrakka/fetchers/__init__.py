@@ -9,7 +9,7 @@ from .. import USER_AGENT
 from ..models import FetchResult, Source
 from ..robots import RobotsCache
 from . import (ashby, jsonld, bamboohr, breezy, eacea, greenhouse, html, lever, oracle, page,
-               recruitee, rss, seamlesshiring, sitemap, tchooz, workable, workable_jobs, workday, zoho)
+               pinpoint, recruitee, rss, seamlesshiring, sitemap, tchooz, workable, workable_jobs, workday, zoho)
 from .common import FetchError, http_error
 
 # Each module has api_url(source). Most also have parse(body, source) for one GET;
@@ -35,6 +35,7 @@ PARSERS = {
     "tchooz": tchooz,     # Tchooz/eMundus application portals (open rounds + closing dates)
     "workable_jobs": workable_jobs,   # jobs.workable.com search: every employer posting in Nigeria
     "seamlesshiring": seamlesshiring,   # Nigerian employers' own SeamlessHiring careers pages
+    "pinpoint": pinpoint,   # Pinpoint careers sites' public JSON (Sun King)
 }
 
 

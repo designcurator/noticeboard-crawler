@@ -1,7 +1,7 @@
 # Sources the worker polls. One entry per board.
 #
 # kind:    greenhouse | lever | workable | workable_jobs | seamlesshiring | workday | bamboohr | recruitee | ashby | breezy
-#          | rss | html | page | sitemap | jsonld | oracle | zoho | eacea | tchooz
+#          | rss | html | page | sitemap | jsonld | oracle | zoho | eacea | tchooz | pinpoint
 #          (see gradtrakka/fetchers/)
 # keep_all: study lists that are curated (Erasmus Mundus): keep every item, no keyword filter
 # tracker: career | study
@@ -1331,6 +1331,427 @@ sources:
     url: https://custodianplc.com.ng/graduate-trainee-program/
     # Last round: July 2025 (job sites). No sign of a 2026 one, and the page gives no dates.
     closed_until: 2027-06-01
+
+  # --- 2026-12-24: graduate trainee and internship sweep ---------------------------------
+  # Employers' own boards behind the trainee calls reposted in December 2026.
+  wk-access-bank:
+    name: Access Bank
+    sector: Banking
+    hq_country: NG
+    kind: workable
+    board: access-bank
+    tracker: career
+    tier: fast
+    url: https://apply.workable.com/access-bank/
+    locations: [Nigeria]
+    country: NG
+  first-bank:
+    name: First Bank of Nigeria
+    sector: Banking
+    hq_country: NG
+    kind: oracle
+    tracker: career
+    tier: hourly
+    url: https://hdbc.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX
+    locations: [Nigeria]
+    country: NG
+  airtel-nigeria:
+    name: Airtel Nigeria
+    sector: Telecommunications
+    kind: oracle
+    tracker: career
+    tier: hourly
+    url: https://erey.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX
+    locations: [Nigeria]
+    country: NG
+  sahara-group:
+    name: Sahara Group
+    sector: Oil and gas
+    hq_country: NG
+    kind: oracle
+    tracker: career
+    tier: hourly
+    url: https://fa-eugs-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_7001
+    locations: [Nigeria]
+    country: NG
+  sun-king-nigeria:
+    name: Sun King
+    sector: Energy
+    kind: pinpoint
+    board: sunking
+    tracker: career
+    tier: 6h
+    url: https://sunking.pinpointhq.com/
+    locations: [Nigeria]
+    country: NG
+  m-kopa-nigeria:
+    name: M-KOPA
+    sector: Financial technology
+    kind: ashby
+    board: M-KOPA
+    tracker: career
+    tier: 6h
+    url: https://jobs.ashbyhq.com/M-KOPA
+    locations: [Nigeria]
+    country: NG
+  beacon-power-services:
+    name: Beacon Power Services
+    sector: Energy
+    hq_country: NG
+    kind: greenhouse
+    board: beaconpowerservices
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/beaconpowerservices
+    locations: [Nigeria]
+    country: NG
+  cowrywise:
+    name: Cowrywise
+    sector: Financial technology
+    hq_country: NG
+    kind: breezy
+    board: cowrywise
+    tracker: career
+    tier: 6h
+    url: https://cowrywise.breezy.hr
+    country: NG
+  new-incentives:
+    name: New Incentives
+    sector: Development organisations
+    org_type: ngo
+    kind: breezy
+    board: new-incentives
+    tracker: career
+    tier: 6h
+    url: https://new-incentives.breezy.hr
+    locations: [Nigeria]
+    country: NG
+  nomba:
+    name: Nomba
+    sector: Financial technology
+    hq_country: NG
+    kind: zoho
+    tracker: career
+    tier: 6h
+    url: https://nomba.zohorecruit.com/jobs/Careers
+    locations: [Nigeria]
+    country: NG
+  hitchpay:
+    name: HitchPay
+    sector: Financial technology
+    hq_country: NG
+    kind: zoho
+    tracker: career
+    tier: 6h
+    url: https://hitchpay.zohorecruit.com/jobs/Careers
+    locations: [Nigeria]
+    country: NG
+  fhsafrica:
+    name: FHSA
+    sector: Development organisations
+    hq_country: NG
+    kind: zoho
+    tracker: career
+    tier: 6h
+    url: https://fhsafrica.zohorecruit.com/jobs/Careers
+    locations: [Nigeria]
+    country: NG
+  sh-kpmg:
+    name: KPMG Nigeria
+    sector: Consulting
+    hq_country: NG
+    kind: seamlesshiring
+    board: kpmg
+    tracker: career
+    tier: 6h
+    url: https://kpmg.seamlesshiring.com/
+    country: NG
+  sh-andersen:
+    name: Andersen in Nigeria
+    sector: Consulting
+    hq_country: NG
+    kind: seamlesshiring
+    board: andersen
+    tracker: career
+    tier: 6h
+    url: https://andersen.seamlesshiring.com/
+    country: NG
+  sh-starsightenergy:
+    name: Starsight Energy
+    sector: Energy
+    hq_country: NG
+    kind: seamlesshiring
+    board: starsightenergy
+    tracker: career
+    tier: 6h
+    url: https://starsightenergy.seamlesshiring.com/
+    country: NG
+  sh-churchgate:
+    name: Churchgate Group
+    sector: Real estate
+    hq_country: NG
+    kind: seamlesshiring
+    board: churchgate
+    tracker: career
+    tier: 6h
+    url: https://churchgate.seamlesshiring.com/
+    country: NG
+  sh-seamlesshr:
+    name: SeamlessHR
+    sector: Software and technology
+    hq_country: NG
+    kind: seamlesshiring
+    board: seamlesshr
+    tracker: career
+    tier: 6h
+    url: https://seamlesshr.seamlesshiring.com/
+    country: NG
+  bat-nigeria:
+    name: British American Tobacco Nigeria
+    sector: FMCG
+    link_pattern: "/en/job/(lagos|ibadan|abuja|kano|zaria|port-harcourt|ikeja|ikoyi|nigeria)/"
+    # The list gives no experience asked for, so only titles that say they are early-career.
+    link_keywords: [trainee, graduate, intern, apprentice, junior]
+    kind: html
+    tracker: career
+    tier: 6h
+    url: https://careers.bat.com/en/search-jobs/nigeria/1045/1/1
+    country: NG
+  mota-engil-nigeria:
+    name: Mota-Engil Nigeria
+    sector: Construction
+    kind: html
+    tracker: career
+    tier: daily
+    url: https://careers.mota-engil.com/search/?q=&locationsearch=Nigeria&sortColumn=referencedate&sortDirection=desc
+    link_pattern: "/job/"
+    link_keywords: [trainee, graduate, intern, startme, junior]
+    country: NG
+  # Programme pages open now, one opening each. Dates checked by hand on 24 Dec 2026.
+  first-ibam-graduate-trainee:
+    name: First IBAM Group Graduate Trainee Programme 2026/2027
+    organisation: First IBAM
+    org_name: First IBAM
+    sector: Investment and asset management
+    kind: page
+    tracker: career
+    category: grad_trainee
+    tier: daily
+    # The page gives no closing date (the call came out on 20 Nov 2026). Check it again in late January.
+    url: https://firstcapltd.com/graduate-trainee-program/
+    country: NG
+  sap-ypp-nigeria:
+    name: SAP Young Professionals Program Nigeria 2027 (graduate training)
+    organisation: SAP Africa
+    org_name: SAP Africa
+    sector: Software and technology
+    kind: page
+    tracker: career
+    category: grad_trainee
+    tier: daily
+    # No closing date given; training starts by the end of January 2027. Take it off after that.
+    url: https://careers.sap.com/job/Lagos-SAP-Young-Professionals-Program-Nigeria-2027-101001/1460618933/
+    country: NG
+  vbc-summer-school:
+    name: Vienna BioCenter Summer School 2027 (paid research internship)
+    organisation: Vienna BioCenter
+    org_name: Vienna BioCenter
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://training.vbc.ac.at/summer-school/
+    country: AT
+    org_type: research_institute
+    deadline: 2027-01-11
+  desy-summer-students:
+    name: DESY Summer Student Programme 2027 (paid research internship)
+    organisation: DESY
+    org_name: DESY
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://summerstudents.desy.de/
+    country: DE
+    org_type: research_institute
+    deadline: 2027-01-31
+    closed_notice: Applications are now closed
+  oist-research-internship:
+    name: OIST Research Internship, Fall 2027
+    organisation: Okinawa Institute of Science and Technology
+    org_name: Okinawa Institute of Science and Technology
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://www.oist.jp/admissions/research-internship/apply-research-internship
+    country: JP
+    org_type: university
+    deadline: 2027-04-15
+  # Abroad: open to every nationality, or intern and graduate intakes in the UK and Europe.
+  undp-internships:
+    name: UNDP
+    org_type: development_org
+    kind: oracle
+    tracker: career
+    tier: daily   # slow site: about 40 s to read
+    url: https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1
+  unesco-internships:
+    name: UNESCO
+    org_type: development_org
+    kind: html
+    tracker: career
+    tier: daily
+    url: https://careers.unesco.org/search/?q=internship
+    link_pattern: "/job/[^/]*INTERNSHIP"
+  gh-graphcore:
+    name: Graphcore
+    kind: greenhouse
+    board: graphcore
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/graphcore
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-mavensecuritiesholdingltd:
+    name: Maven Securities
+    kind: greenhouse
+    board: mavensecuritiesholdingltd
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/mavensecuritiesholdingltd
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-mw-tech-grad:
+    name: Marshall Wace
+    kind: greenhouse
+    board: mw-tech-grad
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/mw-tech-grad
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-mwinternshipprogram:
+    name: Marshall Wace
+    kind: greenhouse
+    board: mwinternshipprogram
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/mwinternshipprogram
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-cambridgeconsultantslimited:
+    name: Cambridge Consultants
+    kind: greenhouse
+    board: cambridgeconsultantslimited
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/cambridgeconsultantslimited
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-clearscoretechnologylimited:
+    name: ClearScore
+    kind: greenhouse
+    board: clearscoretechnologylimited
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/clearscoretechnologylimited
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-virtu:
+    name: Virtu Financial
+    kind: greenhouse
+    board: virtu
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/virtu
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-mangroup:
+    name: Man Group
+    kind: greenhouse
+    board: mangroup
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/mangroup
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-thirdbridge:
+    name: Third Bridge
+    kind: greenhouse
+    board: thirdbridge
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/thirdbridge
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-jumptrading:
+    name: Jump Trading
+    kind: greenhouse
+    board: jumptrading
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/jumptrading
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-drweng:
+    name: DRW
+    kind: greenhouse
+    board: drweng
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/drweng
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-point72:
+    name: Point72
+    kind: greenhouse
+    board: point72
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/point72
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-squarepointcapital:
+    name: Squarepoint Capital
+    kind: greenhouse
+    board: squarepointcapital
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/squarepointcapital
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-quberesearchandtechnologies:
+    name: Qube Research & Technologies
+    kind: greenhouse
+    board: quberesearchandtechnologies
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/quberesearchandtechnologies
+    locations: [United Kingdom, UK, London, Cambridge, Bristol, Edinburgh, Oxford, Dublin, Ireland, Amsterdam, Netherlands, Germany, Berlin, Munich, Paris, France, Zurich, Switzerland, Prague, Warsaw, Poland, Stockholm, Sweden]
+  gh-oneacrefund:
+    name: One Acre Fund
+    kind: greenhouse
+    board: oneacrefund
+    tracker: career
+    tier: 6h
+    url: https://boards.greenhouse.io/oneacrefund
+  wk-envalior:
+    name: Envalior
+    kind: workable
+    board: envalior
+    tracker: career
+    tier: 6h
+    url: https://apply.workable.com/envalior/
+  wk-quickrelease:
+    name: Quick Release
+    kind: workable
+    board: quickrelease
+    tracker: career
+    tier: 6h
+    url: https://apply.workable.com/quickrelease/
+  wk-onyx-capital-group:
+    name: Onyx Capital Group
+    kind: workable
+    board: onyx-capital-group
+    tracker: career
+    tier: 6h
+    url: https://apply.workable.com/onyx-capital-group/
+  wk-capula-investment-management-ltd:
+    name: Capula Investment Management
+    kind: workable
+    board: capula-investment-management-ltd
+    tracker: career
+    tier: 6h
+    url: https://apply.workable.com/capula-investment-management-ltd/
 
   # ---------------------------------------------------------------------------
   # Study tracker. Same caveat: URLs and link patterns are a starter set that has
