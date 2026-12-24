@@ -1900,6 +1900,8 @@ sources:
     country: GB
     category: scholarship
     url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/
+    # Checked 24 Dec 2026: closed 20 Oct 2026. The page swaps this line when the next round opens.
+    closed_notice: 2027/28 academic year are now closed
   commonwealth-phd:
     name: Commonwealth PhD Scholarships
     organisation: Commonwealth Scholarship Commission in the UK
@@ -1909,6 +1911,8 @@ sources:
     country: GB
     category: scholarship
     url: https://cscuk.fcdo.gov.uk/scholarships/commonwealth-phd-scholarships/
+    # Checked 24 Dec 2026: closed 20 Oct 2026. The page swaps this line when the next round opens.
+    closed_notice: 2027/28 academic year are now closed
   mastercard-foundation-scholars:
     name: Mastercard Foundation Scholars Program
     organisation: Mastercard Foundation
@@ -2616,7 +2620,9 @@ sources:
     country: SE
     category: scholarship
     url: https://www.hb.se/en/international-student/fees-and-scholarships/scholarships/
-    # Checked 24 Dec 2026: about 75% of tuition; opened 1 Dec 2026, no closing date on the page.
+    deadline: 2027-01-15
+    # Checked 24 Dec 2026: about 75% of tuition. The page gives only the opening date; the date
+    # here is the university's own deadline for the master's application it depends on.
   jonkoping-scholarships:
     name: Jönköping University scholarships
     organisation: Jönköping University

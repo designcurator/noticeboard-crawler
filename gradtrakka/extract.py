@@ -276,6 +276,8 @@ def verify_requirements(raw: dict | None, page_norm: str) -> dict:
 _YEAR = re.compile(r"\b20\d\d\b")
 _SHORT_YEAR = re.compile(r"\d[/.-]\d{1,2}[/.-]\d\d\b")   # 15/01/27
 _PAYMENT = re.compile(r"\bpa(?:y|ying|yments?|id)\b", re.I)
+_OPENS = re.compile(r"\bopen(?:s|ed|ing)?\b", re.I)
+_CLOSES = re.compile(r"\b(?:clos(?:e[sd]?|ing)|deadlines?|due|until|till|to|by|before|latest|last|end(?:s|ing)?)\b|[-\u2013\u2014]", re.I)
 _APPLY = re.compile(r"\bappl(?:y|ying|ications?|icants?)\b", re.I)
 JUST_CLOSED_DAYS = 180
 
@@ -293,6 +295,8 @@ def read_deadline(value, quote: str, page_text: str, today: date) -> tuple[str |
         return None, "unknown", "deadline not a valid date"
     if _PAYMENT.search(quote) and not _APPLY.search(quote):
         return None, "unknown", "deadline dropped: quote is about a payment"
+    if _OPENS.search(quote) and not _CLOSES.search(quote):
+        return None, "unknown", "deadline dropped: quote is about opening"
     years = {int(y) for y in _YEAR.findall(quote)}
     if day.year in years or _SHORT_YEAR.search(quote):
         return day.isoformat(), "stated", None
