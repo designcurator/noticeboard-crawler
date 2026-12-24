@@ -26,7 +26,7 @@ class Source:
     rebaseline: str | None = None     # YYYY-MM-DD: a crawl baselined before this is redone once
                                       # (the source's scope widened; old finds aren't news)
     deadline: str | None = None       # page kind, YYYY-MM-DD: this round's date, checked by hand;
-                                      # a date the page itself is later quoted for replaces it
+                                      # it wins over the AI's reading until it passes
     # A programme page stays online after its round closes, so these say when it isn't open.
     closed_until: str | None = None   # YYYY-MM-DD: off the board until then (checked by hand)
     closed_notice: str | None = None  # page kind: off the board while the page shows these words

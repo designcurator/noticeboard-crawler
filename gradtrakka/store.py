@@ -439,7 +439,7 @@ class MemoryStore:
                 e["alerted_at"] = now_iso()
 
 
-KNOWN_COLUMNS = "id,fingerprint,status,content_hash,deadline"
+KNOWN_COLUMNS = "id,fingerprint,status,content_hash,deadline,relevant"
 KNOWN_V2 = ("source_id,external_id,snapshot_hash,version," + ",".join(TRACKED))
 
 
@@ -748,7 +748,7 @@ class SupabaseStore:
                 "tracker": "eq.study", "status": "eq.open",
                 "funding.extraction_version": f"lt.{EXTRACTION_VERSION}",
                 "select": cols + ",funding!inner(extraction_version)",
-                "order": "first_seen_at.asc", "limit": str(REEXTRACT_PER_RUN)})
+                "order": "deadline.asc.nullslast", "limit": str(REEXTRACT_PER_RUN)})
         return rows
 
     def save_extraction(self, opp_id: str, facts: dict, model: str, url: str | None = None,

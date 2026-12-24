@@ -12,6 +12,10 @@ on:
         description: "Send Telegram messages"
         type: boolean
         default: true
+      only:
+        description: "Read just these sources now, due or not (names from sources.yaml, spaces between)"
+        type: string
+        default: ""
 
 concurrency:
   group: crawl
@@ -47,8 +51,17 @@ jobs:
           fi
           echo "Chat type: $kind"
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
-      - run: python -m gradtrakka.run --local --due --tier fast,hourly,6h,daily
+      - name: Crawl
+        run: |
+          if [ -z "$ONLY" ]; then
+            python -m gradtrakka.run --local --due --tier fast,hourly,6h,daily
+          else
+            for slug in $ONLY; do
+              python -m gradtrakka.run --local --only "$slug" --tier fast,hourly,6h,daily
+            done
+          fi
         env:
+          ONLY: ${{ inputs.only }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

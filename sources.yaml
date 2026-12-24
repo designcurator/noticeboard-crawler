@@ -11,8 +11,8 @@
 # closed_until:  YYYY-MM-DD. The round is closed, so the opening stays off the board until then.
 #                Use the date the provider gives for its next round, checked on their site.
 # deadline:      YYYY-MM-DD, page sources: this round's closing date, from an official page and
-#                checked by hand. Shown at once, and the opening closes when it passes. It is
-#                stored only when the opening is first found; a date quoted from the page wins.
+#                checked by hand. Shown at once, and wins over the AI's reading until it passes;
+#                then the opening closes until the page shows a new date.
 # closed_notice: page sources: words the page shows while it is closed (for pages with no
 #                known next date). The opening comes back by itself once they are gone.
 #
@@ -2722,7 +2722,7 @@ sources:
     country: SA
     category: scholarship
     url: https://admissions.kaust.edu.sa/how-to-apply/admission-timelines
-    funding_url: https://admissions.kaust.edu.sa/study/ms-phd-degree
+    funding_url: https://admissions.kaust.edu.sa/info-and-contact/faqs   # names the stipend too
     deadline: 2027-01-03
     # Checked 24 Dec 2026: every admitted student gets it; Fall 2027 closes 3 Jan 2027.
   isdb-msp:

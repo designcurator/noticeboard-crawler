@@ -23,8 +23,9 @@ MAX_PAGE_CHARS = 15000
 # 3 = the statement's word limit and questions, for Trakka Coach (migration 0019).
 # 4 = a quote must name the cost it proves ("fully funded" alone proves nothing), the
 #     page's own "fully funded" claim is kept apart, and sources can add a funding page.
+# 5 = the year of a deadline is never the model's guess, and a fee-payment date is not one.
 # Pages read with an older version are read again, a few per run.
-EXTRACTION_VERSION = 4
+EXTRACTION_VERSION = 5
 MIN_QUOTE_CHARS = 12
 
 PROMPT = """You extract facts about a scholarship or study programme from its official web page.
@@ -43,6 +44,7 @@ Rules:
 - covers_travel: "yes" only if flights, travel costs or a travel allowance are provided.
 - deadline: the application deadline for the next intake as YYYY-MM-DD, with the quoted
   sentence in deadline_evidence. null if not stated or already past with no new date.
+  Today is {today}. A date for paying fees or accepting an offer is not the deadline.
 
 Return one JSON object with exactly these keys:
 {{
@@ -156,7 +158,7 @@ class GeminiExtractor:
         return f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
     def extract(self, title: str, url: str, text: str) -> dict:
-        prompt = PROMPT.format(title=title, url=url, text=text[:MAX_PAGE_CHARS])
+        prompt = PROMPT.format(today=date.today().isoformat(), title=title, url=url, text=text[:MAX_PAGE_CHARS])
         body = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
@@ -271,7 +273,46 @@ def verify_requirements(raw: dict | None, page_norm: str) -> dict:
     return out
 
 
-def verify(raw: dict, page_text: str) -> dict:
+_YEAR = re.compile(r"\b20\d\d\b")
+_SHORT_YEAR = re.compile(r"\d[/.-]\d{1,2}[/.-]\d\d\b")   # 15/01/27
+_PAYMENT = re.compile(r"\bpa(?:y|ying|yments?|id)\b", re.I)
+_APPLY = re.compile(r"\bappl(?:y|ying|ications?|icants?)\b", re.I)
+JUST_CLOSED_DAYS = 180
+
+
+def read_deadline(value, quote: str, page_text: str, today: date) -> tuple[str | None, str, str | None]:
+    """(deadline, confidence, note) for a quoted deadline.
+
+    Pages often say only "15 January". The model then has to pick a year and has picked
+    long-gone ones, which closed open awards. So a year must be in the quote; without one
+    the date is the next 15 January, marked as inferred ("estimated" on the site).
+    """
+    try:
+        day = date.fromisoformat(str(value))
+    except ValueError:
+        return None, "unknown", "deadline not a valid date"
+    if _PAYMENT.search(quote) and not _APPLY.search(quote):
+        return None, "unknown", "deadline dropped: quote is about a payment"
+    years = {int(y) for y in _YEAR.findall(quote)}
+    if day.year in years or _SHORT_YEAR.search(quote):
+        return day.isoformat(), "stated", None
+    if years:
+        return None, "unknown", "deadline dropped: its year is not in the quote"
+    age = (today - day).days
+    # A round that closed lately, on a page that names that year, really is over.
+    just_closed = 0 < age <= JUST_CLOSED_DAYS and str(day.year) in page_text
+    if not just_closed and not -366 <= age <= 0:
+        for year in (today.year, today.year + 1):
+            try:
+                day = day.replace(year=year)
+            except ValueError:   # 29 February
+                return None, "unknown", "deadline dropped: no year in the quote"
+            if day >= today:
+                break
+    return day.isoformat(), "inferred", None
+
+
+def verify(raw: dict, page_text: str, today: date | None = None) -> dict:
     """Turn the model's answer into checked facts plus the rule-based label."""
     page_norm = normalise(page_text)
     facts, evidence, notes = {}, [], []
@@ -311,13 +352,13 @@ def verify(raw: dict, page_text: str) -> dict:
 
     deadline, confidence = None, "unknown"
     if raw.get("deadline") and _quoted(raw.get("deadline_evidence"), page_norm):
-        try:
-            deadline = date.fromisoformat(str(raw["deadline"])).isoformat()
-            confidence = "stated"
+        deadline, confidence, note = read_deadline(raw["deadline"], raw["deadline_evidence"],
+                                                   page_text, today or date.today())
+        if note:
+            notes.append(note)
+        if deadline:
             evidence.append({"fact": "deadline", "value": deadline,
                              "quote": raw["deadline_evidence"]})
-        except ValueError:
-            notes.append("deadline not a valid date")
 
     amount = raw.get("stipend_amount")
     stipend_quote = next((e["quote"] for e in evidence if e["fact"] == "covers_living"), None)

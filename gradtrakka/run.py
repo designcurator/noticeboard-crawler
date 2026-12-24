@@ -179,9 +179,9 @@ def process_source(src: Source, store: Store, client: httpx.Client, robots: Robo
     row["rebaseline"] = src.rebaseline
     v2 = store.v2
     started = time.monotonic()
-    # Between rounds, and on the first read after, a "not modified" answer would leave the
+    # With a hand-set date, between rounds, and on the first read after, a "not modified" answer would leave the
     # opening as it was, so the page is always read in full.
-    result = fetch(src, client, robots, etag=None if src.closed_until else row.get("etag"))
+    result = fetch(src, client, robots, etag=None if src.closed_until or src.deadline else row.get("etag"))
     read_at = time.monotonic()   # when we last asked this site for something
     duration_ms = int((read_at - started) * 1000)
 
@@ -223,6 +223,13 @@ def process_source(src: Source, store: Store, client: httpx.Client, robots: Robo
                          if item_for[r["id"]].content_hash and r.get("content_hash")
                          and item_for[r["id"]].content_hash != r["content_hash"]]
         today = date.today().isoformat()
+        if src.deadline and src.deadline >= today:
+            for r in still_there:   # put back a date or a page that a wrong reading changed
+                if r.get("source_id") in (None, row["id"]) and (
+                        r.get("deadline") != src.deadline or r.get("relevant") is False):
+                    fix = {"deadline": src.deadline, "deadline_confidence": "stated", "relevant": True}
+                    store.update_fields(r["id"], fix)
+                    r |= fix
         changed_ids = {r["id"] for r in changed_pages}
         # A changed page may announce the next intake, so it is re-read even if its old
         # deadline closed it; the deadline sweep closes it again if the date is still past.
@@ -307,6 +314,12 @@ def funding_pages(sources: list[Source]) -> dict[str, str]:
     return {s.url: s.funding_url for s in sources if s.funding_url}
 
 
+def hand_deadlines(sources: list[Source], today: date | None = None) -> dict[str, str]:
+    """Opening URL -> this round's closing date from sources.yaml, until it passes."""
+    day = (today or date.today()).isoformat()
+    return {s.url: s.deadline for s in sources if s.deadline and s.deadline >= day}
+
+
 def _extra_text(client: httpx.Client, robots: RobotsCache, url: str | None) -> str:
     """Visible text of a second official page, or "" when it can't be read this run."""
     if not url or not robots.allowed(url):
@@ -321,12 +334,14 @@ def _extra_text(client: httpx.Client, robots: RobotsCache, url: str | None) -> s
 
 def extract_pending(store: Store, extractor: Extractor | None, client: httpx.Client,
                     robots: RobotsCache, limit: int = EXTRACT_PER_RUN,
-                    delay: float = PER_REQUEST_DELAY, extra: dict[str, str] | None = None) -> int:
+                    delay: float = PER_REQUEST_DELAY, extra: dict[str, str] | None = None,
+                    checked: dict[str, str] | None = None) -> int:
     """Read the official page of each study item without funding facts yet. Where the
     source names a separate funding page, its text is read too, so costs the main page
     only sums up ("fully funded") are itemised from the provider's own list."""
     done = 0
     extra = extra if extra is not None else funding_pages(load_sources())
+    checked = checked if checked is not None else hand_deadlines(load_sources())
     waiting = store.needing_extraction(max(limit, EXTRACT_POOL))
     # A page that doesn't answer stays in the queue. Drawing at random, instead of always
     # taking the oldest, stops a few dead sites from blocking everything behind them.
@@ -366,7 +381,11 @@ def extract_pending(store: Store, extractor: Extractor | None, client: httpx.Cli
         except Exception as exc:   # rate limit, bad JSON, outage: leave it pending
             log.warning("extract %s: %s", row["url"], exc)
             continue
-        store.save_extraction(row["id"], verify(raw, text), extractor.model, url=row["url"],
+        facts = verify(raw, text)
+        if row["url"] in checked:   # a person read this page: their date and choice stand
+            facts |= {"deadline": checked[row["url"]], "deadline_confidence": "stated",
+                      "is_opportunity": True}
+        store.save_extraction(row["id"], facts, extractor.model, url=row["url"],
                               old_deadline=row.get("deadline"), version=row.get("version") or 0)
         done += 1
     return done
