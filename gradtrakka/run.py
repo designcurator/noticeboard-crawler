@@ -536,6 +536,8 @@ def read_audiences(store: Store, checked: dict[str, Checked] | None = None,
         c = checked[r["url"]]
         if c.deadline and c.deadline >= today and r.get("deadline") != c.deadline:
             store.update_fields(r["id"], {"deadline": c.deadline, "deadline_confidence": "stated"})
+        if c.country and r.get("country") != c.country:
+            store.update_fields(r["id"], {"country": c.country})
         want = audience.Audience(stated=c.audience, quote=c.quote).row()
         if any(r.get(k) != v for k, v in want.items()):
             rows.append(want | {"id": r["id"]})

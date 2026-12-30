@@ -47,6 +47,7 @@ class Checked:
     audience: tuple[str, ...] = ()    # undergraduate, graduate
     quote: str | None = None          # the page's own words on who can apply
     deadline: str | None = None       # YYYY-MM-DD, listings only (page sources use `deadline`)
+    country: str | None = None        # listings only, when the listing gives the place in no field we read
 
 
 @dataclass

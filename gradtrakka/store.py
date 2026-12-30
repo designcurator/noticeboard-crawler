@@ -850,7 +850,7 @@ class SupabaseStore:
         out: list[dict] = []
         for i in range(0, len(quoted), 25):
             out += self._req("GET", "opportunities", params={
-                "url": self._in(quoted[i:i + 25]), "select": "id,url,deadline," + ",".join(AUDIENCE_KEYS)}) or []
+                "url": self._in(quoted[i:i + 25]), "select": "id,url,deadline,country," + ",".join(AUDIENCE_KEYS)}) or []
         return out
 
     def save_audiences(self, rows: list[dict]) -> None:
