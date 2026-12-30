@@ -14,7 +14,7 @@ import html
 import re
 from dataclasses import dataclass
 
-RULES = 2   # raise to have every open opening read again
+RULES = 3   # raise to have every open opening read again
 
 UG, GRAD = "undergraduate", "graduate"
 LEVELS = (UG, GRAD)
@@ -43,12 +43,14 @@ _GRAD = re.compile(
     r"|\b(?:completed|completion of|discharged from)\b[^.\n;•]{0,30}\bNYSC\b|\bNYSC (?:discharge|completion|certificate|exemption)"
     rf"|\b(?:hold|holds|holding|possess|possesses|must have|completed|obtained|minimum of|with)\s+(?:an?\s+|your\s+|their\s+|at least\s+)*(?:{_BACHELOR}|HND\b|university degree)",
     re.I)
+# "A graduation date in Spring 2028 with a Bachelor's degree": an intern who is still studying.
+_FUTURE = re.compile(rf"\b(?:graduation date|graduating) (?:in|between|by|of|from)\b[^.\n;•]{{0,60}}?\bwith (?:an? )?{_BACHELOR}", re.I)
 _NEGATED = re.compile(r"\b(?:not|no longer|isn't|aren't|cannot|can't|unable|except|excluding|unlike|mentor\w*|supervis\w*|teach\w*)\b", re.I)
 
 _T_SCHOOL = re.compile(r"\bhigh[- ]?school\b|\bsecondary school\b", re.I)
 _T_UG = re.compile(r"\bunder-?graduates?\b|\bbachelor'?s?\b|\bb\.?sc\b|\bSIWES\b|\bindustrial (?:training|attachment)\b|\bpenultimate\b", re.I)
 _T_GRAD = re.compile(r"\bph\.?\s?d\b|\bdoctora\w+|\bpost-?doc\w*|\bmaster'?s\b|\bmaster in\b|\bm\.?sc\b|\bmba\b|\bmres\b|\bmphil\b|"
-                     r"\bm[12]\b|\bpost-?graduate\b|\b(?<!under)(?<!under-)graduates?\b|\bgraduated\b|\bnew grad\b|\bgrad\b", re.I)
+                     r"\bm[12]\b|\bpost-?graduate\b|\b(?<!under)(?<!under-)graduates?\b|\bgraduated\b|\bnew grad\b|\bgrad\b|\bNYSC\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -109,6 +111,8 @@ def read(title: str, category: str, country: str | None = None, description: str
 
     text = _plain(description or "")
     masked = _mask(text)
+    if category == "internship" and (q := _find(_FUTURE, text, masked)):
+        return Audience(stated=(UG,), quote=q)
     found = {lv: q for lv, rule in ((UG, _UG), (GRAD, _GRAD)) if (q := _find(rule, text, masked))}
     if found:
         return Audience(stated=tuple(lv for lv in LEVELS if lv in found), quote=found.get(UG) or found[GRAD])

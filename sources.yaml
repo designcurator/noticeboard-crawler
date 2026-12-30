@@ -1099,6 +1099,29 @@ sources:
     website: https://www.gtcoplc.com
     kind: zoho
     url: https://gtcoplc.zohorecruit.com/jobs/Careers
+  # GTBank's own two boards, separate from the group's above. SIWES and student intakes post here.
+  gtbank:
+    name: GTBank
+    tracker: career
+    tier: hourly
+    sector: Banking
+    hq_country: NG
+    country: NG
+    website: https://www.gtbank.com
+    kind: zoho
+    url: https://gtbank.zohorecruit.com/jobs/Careers
+  gtbank-internships:
+    name: GTBank internships
+    organisation: GTBank
+    org_name: GTBank
+    tracker: career
+    tier: hourly
+    sector: Banking
+    hq_country: NG
+    country: NG
+    website: https://www.gtbank.com
+    kind: zoho
+    url: https://gtbank.zohorecruit.com/jobs/GTBank-Internship
   polaris-bank:
     name: Polaris Bank
     tracker: career
@@ -2817,6 +2840,20 @@ sources:
     audience: [undergraduate]
     audience_quote: Undergraduate student currently enrolled in a public university in Nigeria. Fresh students do not qualify.
     # Tuition and compulsory fees up to NGN 350,000 a year for two sessions; ages 15 to 24; CGPA 3.0 of 4.0.
+  jp-wonders-undergraduate:
+    name: JP Wonders Scholarship for undergraduates (Ibrahim Impact Foundation)
+    organisation: Ibrahim Impact Foundation
+    kind: page
+    tracker: study
+    tier: daily
+    country: NG
+    category: scholarship
+    url: https://www.ibrahimimpactfoundation.com/scholarships
+    deadline: 2027-02-15
+    audience: [undergraduate]
+    audience_quote: Enrolled as an undergraduate at a recognised institution in Nigeria
+    # Checked 30 Dec 2026: "open now", up to NGN 300,000, CGPA 3.9 to 5.0 of 5.0. The page gives the
+    # dates (27 December to 15 February) without a year.
   nlng-undergraduate:
     name: NLNG Undergraduate Scholarship
     organisation: Nigeria LNG (NLNG)
@@ -2958,6 +2995,20 @@ sources:
     audience_quote: internships for 3rd and 4th-year bachelor’s and master’s students
     # All year. Covers housing, return flights and a monthly stipend.
   # Programmes and competitions: neither jobs nor scholarships. Need migration 0027 (skipped until it is run).
+  son-arso-essay:
+    name: ARSO Essay Competition 2026/2027, Nigeria round (Standards Organisation of Nigeria)
+    organisation: Standards Organisation of Nigeria
+    kind: page
+    tracker: career
+    category: programme
+    tier: daily
+    url: https://son.gov.ng/2026/11/26/notification-on-the-commencement-of-14th-national-arso-essay-competition-2026-2027-edition/
+    country: NG
+    org_type: government
+    deadline: 2027-03-12
+    audience: [undergraduate, graduate]
+    audience_quote: students from various universities
+    # Entry by email with a form the head of department signs and a school ID card.
   national-quizathon:
     name: The National Quizathon 4.0 (quiz competition for students)
     organisation: Distinction
