@@ -10,10 +10,11 @@ it settles the matter, because descriptions often mention other levels in passin
 """
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass
 
-RULES = 1   # raise to have every open opening read again
+RULES = 2   # raise to have every open opening read again
 
 UG, GRAD = "undergraduate", "graduate"
 LEVELS = (UG, GRAD)
@@ -23,20 +24,21 @@ _DEGREE_DOTS = re.compile(r"\b(?:B\.\s?(?:Sc|Eng|Tech|S|A)|M\.\s?(?:Sc|Eng|Phil|
 
 _BACHELOR = r"(?:undergraduate|under-graduate|bachelor'?s?\b|b\.?sc\b|b\.?eng\b|bs\b(?=[ /,])|ba\b(?=[ /,])|first degree)"
 _MASTER = r"(?:master'?s?\s+(?:degree|student|program\w*|level|or|in)\b|master'?s\b|m\.?sc\b|ms\b(?=[ /,])|mba\b|mphil\b|" \
-          r"ph\.?\s?d\b|doctora\w+|graduate degree|advanced degree|graduate school|postgraduate)"
+          r"ph\.?\s?d\b|doctora\w+|graduate degree|(?<=degree or )graduate program|advanced degree|graduate school|postgraduate)"
 _STUDYING = r"(?:pursuing|working (?:towards?|on)|studying (?:for|towards?)|enrol?led|candidates? for|completing|in the process of (?:completing|obtaining))"
 # What may sit between "pursuing" and the degree; "pursuing a master's, having completed a BSc" may not.
-_GAP = r"(?:(?!\b(?:hold|holds|holding|have|having|has|completed|obtained|earned|after|graduated)\b)[^.\n;•]){0,70}?"
+_GAP = r"(?:(?!\b(?:hold|holds|holding|have|having|has|completed|obtained|earned|after|graduated)\b)[^.\n;•]){0,110}?"
 
 _UG = re.compile(
     rf"{_STUDYING}\b(?: (?:or|and/or) (?:have |has )?(?:recently |just )?(?:completed|obtained|earned))?{_GAP}\b{_BACHELOR}"
-    r"|\b(?:current |full[- ]time |enrolled |outstanding |talented )?undergraduates?\b(?!\s+(?:degree|qualification|diploma|certificate|gpa|course ?work|education))"
+    r"|\b(?:current |full[- ]time |enrolled |outstanding |talented )?undergraduates?\b(?!(?:\s*(?:/|,|and/or|and|or)\s*(?:post-?)?graduate)?(?:\s+level)?\s+(?:degree|qualification|diploma|certificate|gpa|course ?work|education))"
     r"|\bbachelor'?s?(?:\s+(?:or|and|/)\s+master'?s?)?(?:\s+degree)?\s+students?\b"
-    r"|\bpenultimate[- ]year\b|\bSIWES\b|\bindustrial (?:training|attachment)\b"
+    r"|\bpenultimate[- ]year\b(?! of (?:(?:an?|your|their) )?(?:master|m\.?sc|ph\.?\s?d|graduate))|\bSIWES\b|\bindustrial (?:training|attachment)\b"
     r"|\b(?:200|300|400)[- ]level\b", re.I)
 _GRAD = re.compile(
     rf"{_STUDYING}\b{_GAP}\b{_MASTER}"
     r"|\bmaster'?s?(?:\s+degree)?\s+students?\b|\bph\.?\s?d\s+(?:students?|candidates?)\b|\bgraduate students?\b"
+    r"|\bundergraduates?\s*(?:/|and|or)\s*graduate\s+(?:applicants?|candidates?|program\w*)\b"
     r"|\brecent(?:ly)? graduat\w+|\bfresh graduates?\b|\b(?:must|should) (?:have|be a) (?:already )?graduate\w*\b"
     r"|\b(?:completed|completion of|discharged from)\b[^.\n;•]{0,30}\bNYSC\b|\bNYSC (?:discharge|completion|certificate|exemption)"
     rf"|\b(?:hold|holds|holding|possess|possesses|must have|completed|obtained|minimum of|with)\s+(?:an?\s+|your\s+|their\s+|at least\s+)*(?:{_BACHELOR}|HND\b|university degree)",
@@ -60,7 +62,18 @@ class Audience:
                 "audience_quote": self.quote, "audience_rules": RULES}
 
 
+_BLOCK = re.compile(r"</?(?:p|li|ul|ol|div|br|h[1-6]|tr|td|table|section)\b[^>]*>", re.I)
+_TAG = re.compile(r"</?[a-z][^>]*>", re.I)
+
+
+def _plain(text: str) -> str:
+    """Some job boards give the posting as HTML. A quote must be the words alone."""
+    text = _TAG.sub("", _BLOCK.sub("\n", text))
+    return html.unescape(text).replace("\xa0", " ")
+
+
 def _mask(text: str) -> str:
+    text = text.replace("’", "'")
     return _DEGREE_DOTS.sub(lambda m: re.sub(r"[.\s]", "", m.group(0)).ljust(len(m.group(0))), text)
 
 
@@ -94,7 +107,7 @@ def read(title: str, category: str, country: str | None = None, description: str
     if from_title:
         return Audience(stated=from_title)
 
-    text = description or ""
+    text = _plain(description or "")
     masked = _mask(text)
     found = {lv: q for lv, rule in ((UG, _UG), (GRAD, _GRAD)) if (q := _find(rule, text, masked))}
     if found:
