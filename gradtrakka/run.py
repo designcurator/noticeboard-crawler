@@ -546,6 +546,8 @@ def read_audiences(store: Store, checked: dict[str, Checked] | None = None,
             store.update_fields(r["id"], {"deadline": c.deadline, "deadline_confidence": "stated"})
         if c.country and r.get("country") != c.country:
             store.update_fields(r["id"], {"country": c.country})
+        if c.summary and r.get("summary") != c.summary:
+            store.update_fields(r["id"], {"summary": c.summary})
         if not c.audience:   # only the date or the country was checked; the page says who it is for
             continue
         want = audience.Audience(stated=c.audience, quote=c.quote).row()

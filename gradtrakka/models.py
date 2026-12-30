@@ -48,6 +48,7 @@ class Checked:
     quote: str | None = None          # the page's own words on who can apply
     deadline: str | None = None       # YYYY-MM-DD, listings only (page sources use `deadline`)
     country: str | None = None        # listings only, when the listing gives the place in no field we read
+    summary: str | None = None        # shown instead of the AI's own, for what it could miss
 
 
 @dataclass

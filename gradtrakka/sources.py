@@ -46,7 +46,8 @@ def load_checked(path: Path = DEFAULT_PATH) -> dict[str, Checked]:
             raise ValueError(f"{url}: audience must be one or both of {', '.join(LEVELS)}")
         out[url] = Checked(levels, cfg.get("audience_quote"),
                            next_deadline(cfg.get("deadline")) if url not in pages else None,
-                           None if url in pages else cfg.get("country"))
+                           None if url in pages else cfg.get("country"),
+                           " ".join(cfg["summary"].split()) if cfg.get("summary") else None)
     return out
 
 

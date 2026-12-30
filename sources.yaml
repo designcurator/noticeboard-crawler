@@ -21,6 +21,9 @@
 #                [graduate] or both. Leave it out when the page doesn't say; rules then read it
 #                (gradtrakka/audience.py) and the site never shows a guess as a rule.
 # audience_quote: the page's own words on who can apply, shown beside it.
+# summary:       page sources with an audience, and checked_openings: a few plain sentences, shown
+#                instead of the AI's summary. For what a student must not miss, such as an early
+#                round only some can use. Give full dates, so it stays true once they pass.
 # title_end:     html listings: regex; the link text stops there (sites that run the title into
 #                the contract type and place).
 #
@@ -2542,6 +2545,12 @@ sources:
     deadline: 2027-04-08
     audience: [undergraduate]
     audience_quote: We're proud to offer a number of merit-based undergraduate scholarships of up to £36,000
+    summary: >-
+      Up to £36,000 off tuition (£12,000 a year for three years) for students from Nigeria and other
+      listed African countries starting a first degree at Manchester in September 2027. There are two
+      rounds. The early round closes on 25 February 2027 and is for students who took their exams in
+      2026, such as November A levels. Everyone else applies by 8 April 2027. You need A levels, the IB
+      Diploma, the NCUK International Foundation Year or another qualification on the page's list.
     # Checked 30 Dec 2026: closes 8 Apr 2027. Students who sat their exams in 2026 may use an
     # early round that closes 25 Feb. For A level, IB, NCUK and similar; WAEC alone is not listed.
   bristol-think-big:
