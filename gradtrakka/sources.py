@@ -4,7 +4,8 @@ from pathlib import Path
 
 import yaml
 
-from .models import Source
+from .audience import LEVELS
+from .models import Checked, Source
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "sources.yaml"
 
@@ -17,6 +18,24 @@ def load_withdrawn(path: Path = DEFAULT_PATH) -> set[str]:
     """Slugs of dropped sources whose openings must leave the board as well."""
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     return set(data.get("withdrawn") or ()) - set(data.get("sources") or {})
+
+
+def load_checked(path: Path = DEFAULT_PATH) -> dict[str, Checked]:
+    """Opening URL -> who it is for, for page sources with an `audience` and for single
+    openings of a listing (`checked_openings`)."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    found = {cfg["url"]: cfg for cfg in (data.get("sources") or {}).values()
+             if cfg.get("audience") and cfg.get("active", True) is not False}
+    pages = set(found)
+    found |= data.get("checked_openings") or {}
+    out = {}
+    for url, cfg in found.items():
+        levels = tuple(cfg.get("audience") or ())
+        if set(levels) - set(LEVELS):
+            raise ValueError(f"{url}: audience must be one or both of {', '.join(LEVELS)}")
+        out[url] = Checked(levels, cfg.get("audience_quote"),
+                           str(cfg["deadline"]) if cfg.get("deadline") and url not in pages else None)
+    return out
 
 
 def load_sources(path: Path = DEFAULT_PATH) -> list[Source]:
@@ -43,7 +62,7 @@ def load_sources(path: Path = DEFAULT_PATH) -> list[Source]:
             keep_all=bool(cfg.get("keep_all", False)), funding_url=cfg.get("funding_url"),
             deadline=str(cfg["deadline"]) if cfg.get("deadline") else None,
             closed_until=str(cfg["closed_until"]) if cfg.get("closed_until") else None,
-            closed_notice=cfg.get("closed_notice"),
+            closed_notice=cfg.get("closed_notice"), title_end=cfg.get("title_end"),
             rebaseline=_later(str(cfg["rebaseline"]) if cfg.get("rebaseline") else None,
                               career_redo if cfg["tracker"] == "career" else None),
         ))

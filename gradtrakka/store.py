@@ -1,6 +1,7 @@
 """Persistence. SupabaseStore talks to PostgREST; MemoryStore backs tests and --dry-run."""
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
@@ -49,6 +50,11 @@ class Store(Protocol):
     def last_check_at(self) -> str | None: ...
     def retire_missing(self, active: set[str]) -> int: ...
     def withdraw(self, slugs: set[str]) -> int: ...
+    # Migration 0027. False until its SQL has been run; the run then skips the audience pass.
+    audiences: bool
+    def needing_audience(self, limit: int) -> list[dict]: ...
+    def by_urls(self, urls: list[str]) -> list[dict]: ...
+    def save_audiences(self, rows: list[dict]) -> None: ...
 
 
 def withdrawn_patch(row: dict) -> dict:
@@ -233,6 +239,9 @@ def _opp_patch(f: dict) -> dict:
     return patch
 
 
+AUDIENCE_KEYS = ("audience_stated", "audience_inferred", "audience_quote", "audience_rules")
+
+
 class MemoryStore:
     """In-memory store for tests and --dry-run. Behaves like a migrated (0009) database.
 
@@ -240,6 +249,7 @@ class MemoryStore:
     before), so new openings count as published; False starts each source fresh.
     """
     v2 = True
+    audiences = True
 
     def __init__(self, baselined: bool = False) -> None:
         self.baselined = baselined
@@ -412,7 +422,7 @@ class MemoryStore:
             facts = facts | {"extraction_version": 1}
         self.funding[opp_id] = _funding_row(opp_id, facts, model, comps)
         self.components[opp_id] = comps
-        self.opps[opp_id].update(_opp_patch(facts))
+        self.opps[opp_id].update(_opp_patch(facts) | {"audience_rules": None})
         req = _requirements_row(opp_id, facts, model)
         if req:
             self.requirements[opp_id] = req
@@ -437,6 +447,18 @@ class MemoryStore:
         for e in self.events:
             if e["id"] in event_ids:
                 e["alerted_at"] = now_iso()
+
+    def needing_audience(self, limit: int) -> list[dict]:
+        rows = [r | {"description": (self.content.get(r["id"]) or {}).get("description")}
+                for r in self.opps.values() if r["status"] == "open" and r.get("audience_rules") is None]
+        return rows[:limit]
+
+    def by_urls(self, urls: list[str]) -> list[dict]:
+        return [dict(r) for r in self.opps.values() if r["url"] in urls]
+
+    def save_audiences(self, rows: list[dict]) -> None:
+        for r in rows:
+            self.opps[r["id"]].update({k: r[k] for k in AUDIENCE_KEYS})
 
 
 KNOWN_COLUMNS = "id,fingerprint,status,content_hash,deadline,relevant"
@@ -486,6 +508,15 @@ class SupabaseStore:
                                  headers=self.headers)
             self._v4 = resp.status_code == 200
         return self._v4
+
+    @property
+    def audiences(self) -> bool:
+        """True once migration 0027 is applied (checked once per run)."""
+        if getattr(self, "_audiences", None) is None:
+            resp = self.http.get(f"{self.base}/opportunities",
+                                 params={"select": "audience_rules", "limit": "1"}, headers=self.headers)
+            self._audiences = resp.status_code == 200
+        return self._audiences
 
     @property
     def v2(self) -> bool:
@@ -763,6 +794,8 @@ class SupabaseStore:
             self._req("POST", "funding_components", params={"on_conflict": "opportunity_id,component"},
                       json=_component_rows(opp_id, comps), prefer="resolution=merge-duplicates")
         patch = _opp_patch(facts)
+        if self.audiences:
+            patch["audience_rules"] = None   # the new summary may say who it is for
         change = _deadline_change(opp_id, old_deadline, facts.get("deadline"), version) if self.v2 else None
         if change:
             patch |= {"version": version + 1, "modified_at": now_iso()}
@@ -799,3 +832,33 @@ class SupabaseStore:
         if event_ids:
             self._req("PATCH", "opportunity_events", params={"id": self._in(event_ids)},
                       json={"alerted_at": now_iso()})
+
+    def needing_audience(self, limit: int) -> list[dict]:
+        if not self.audiences:
+            return []
+        from .audience import RULES
+        rows = self._req("GET", "opportunities", params={
+            "status": "eq.open", "or": f"(audience_rules.is.null,audience_rules.lt.{RULES})",
+            "select": "id,url,title,category,country,summary,opportunity_content(description)",
+            "order": "first_seen_at.desc", "limit": str(limit)}) or []
+        return [r | {"description": (r.pop("opportunity_content", None) or {}).get("description")} for r in rows]
+
+    def by_urls(self, urls: list[str]) -> list[dict]:
+        if not self.audiences or not urls:
+            return []
+        quoted = ['"' + u.replace("\\", "\\\\").replace('"', '\\"') + '"' for u in urls]
+        out: list[dict] = []
+        for i in range(0, len(quoted), 25):
+            out += self._req("GET", "opportunities", params={
+                "url": self._in(quoted[i:i + 25]), "select": "id,url,deadline," + ",".join(AUDIENCE_KEYS)}) or []
+        return out
+
+    def save_audiences(self, rows: list[dict]) -> None:
+        # Most openings share a few answers, so rows with the same one are written together.
+        same: dict[str, tuple[dict, list[str]]] = {}
+        for r in rows:
+            patch = {k: r[k] for k in AUDIENCE_KEYS}
+            same.setdefault(json.dumps(patch, sort_keys=True), (patch, []))[1].append(r["id"])
+        for patch, ids in same.values():
+            for i in range(0, len(ids), 100):
+                self._req("PATCH", "opportunities", params={"id": self._in(ids[i:i + 100])}, json=patch)

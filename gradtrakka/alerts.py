@@ -16,6 +16,7 @@ CATEGORY_LABEL = {
     "msc": "Master's",
     "erasmus_mundus": "Erasmus Mundus",
     "scholarship": "Scholarship",
+    "programme": "Programme",
     "research_post": "Funded research post",
 }
 

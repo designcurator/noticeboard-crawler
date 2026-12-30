@@ -15,6 +15,12 @@
 #                then the opening closes until the page shows a new date.
 # closed_notice: page sources: words the page shows while it is closed (for pages with no
 #                known next date). The opening comes back by itself once they are gone.
+# audience:      page sources: who can apply, read on the official page by hand: [undergraduate],
+#                [graduate] or both. Leave it out when the page doesn't say; rules then read it
+#                (gradtrakka/audience.py) and the site never shows a guess as a rule.
+# audience_quote: the page's own words on who can apply, shown beside it.
+# title_end:     html listings: regex; the link text stops there (sites that run the title into
+#                the contract type and place).
 #
 # Registry facts (optional, copied once into the organisations table):
 #   sector, industry, website, org_type (company | university | government | foundation |
@@ -35,6 +41,14 @@ career_rebaseline: 2026-12-20
 # that is only deleted below stops being read, but the openings it found stay.)
 # jobberman-nigeria: a third-party job board; we read employers directly.
 withdrawn: [jobberman-nigeria]
+
+# Single openings from a listing that a person has read: same fields as a page source.
+checked_openings:
+  # Checked 30 Dec 2026.
+  https://renaissanceafricacom.careers.flair.hr/positions/a2dTY000009LXevYAG:
+    audience: [undergraduate]
+    audience_quote: enrolled full-time in an undergraduate programme at a recognised university or polytechnic
+    deadline: 2027-01-17
 
 sources:
   spacex:
@@ -1274,6 +1288,7 @@ sources:
     tier: hourly
     url: https://renaissanceafricacom.careers.flair.hr/
     link_pattern: "/positions/"
+    title_end: "(Internship|Full[ -]?time|Part[ -]?time|Permanent|Contract|Graduate Trainee)\\s*•"
   avon-hmo:
     name: Avon HMO
     sector: Healthcare
@@ -1564,6 +1579,8 @@ sources:
     country: AT
     org_type: research_institute
     deadline: 2027-01-11
+    audience: [undergraduate, graduate]
+    audience_quote: The program is open to outstanding undergraduate and early Master's students in the life sciences
   desy-summer-students:
     name: DESY Summer Student Programme 2027 (paid research internship)
     organisation: DESY
@@ -1577,6 +1594,8 @@ sources:
     org_type: research_institute
     deadline: 2027-01-31
     closed_notice: Applications are now closed
+    audience: [undergraduate]
+    audience_quote: undergraduate students in physics or related disciplines (such as scientific computing and engineering)
   oist-research-internship:
     name: OIST Research Internship, Fall 2027
     organisation: Okinawa Institute of Science and Technology
@@ -1589,6 +1608,8 @@ sources:
     country: JP
     org_type: university
     deadline: 2027-04-15
+    audience: [undergraduate, graduate]
+    audience_quote: currently enrolled in their last two years of a bachelor's degree, enrolled in any year of a master's degree
   # Abroad: open to every nationality, or intern and graduate intakes in the UK and Europe.
   undp-internships:
     name: UNDP
@@ -2473,6 +2494,8 @@ sources:
     category: scholarship
     url: https://www.manchester.ac.uk/study/international/country-specific-information/nigeria/scholarships/
     deadline: 2027-04-20
+    audience: [undergraduate, graduate]
+    audience_quote: We're proud to offer a number of merit-based undergraduate scholarships of up to £36,000
     # Checked 24 Dec 2026: master's award of GBP 19,000 off tuition, form due 20 Apr 2027; also lists the GREAT award.
   bristol-think-big:
     name: University of Bristol Think Big Scholarships
@@ -2779,6 +2802,186 @@ sources:
     url: https://www.acu.ac.uk/funding-opportunities/for-students/scholarships/queen-elizabeth-commonwealth-scholarships/
     deadline: 2027-01-13
     # Checked 24 Dec 2026: master's in seven Commonwealth countries; tuition, stipend and flights; closes 13 Jan 2027.
+  # For undergraduates, and people about to start a bachelor's. All checked on the official page, 30 Dec 2026.
+  femi-bewaji-undergraduate:
+    name: Femi Bewaji Undergraduate Scholarship
+    organisation: Femi Bewaji Foundation
+    kind: page
+    tracker: study
+    tier: daily
+    country: NG
+    category: scholarship
+    url: https://femibewajifoundation.org/programs/undergraduate
+    deadline: 2027-01-08
+    audience: [undergraduate]
+    audience_quote: Undergraduate student currently enrolled in a public university in Nigeria. Fresh students do not qualify.
+    # Tuition and compulsory fees up to NGN 350,000 a year for two sessions; ages 15 to 24; CGPA 3.0 of 4.0.
+  nlng-undergraduate:
+    name: NLNG Undergraduate Scholarship
+    organisation: Nigeria LNG (NLNG)
+    kind: page
+    tracker: study
+    tier: daily
+    country: NG
+    category: scholarship
+    url: https://nlngscholarships.smapply.io/prog/ugss
+    closed_until: 2027-11-30   # the 2026 round closes 31 Dec 2026; look again for the next one
+    audience: [undergraduate]
+    audience_quote: Be a full-time first year undergraduate in the 2026/2027 academic session at a federal or state-owned university in Nigeria
+  kaist-undergraduate:
+    name: KAIST undergraduate admission and scholarship for international students
+    organisation: Korea Advanced Institute of Science and Technology (KAIST)
+    kind: page
+    tracker: study
+    tier: daily
+    country: KR
+    category: scholarship
+    url: https://admission.kaist.ac.kr/intl-undergraduate/
+    funding_url: https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist
+    deadline: 2027-01-14
+    audience: [undergraduate]
+    audience_quote: Candidates who have graduated or will graduate from his or her high school by August 31st, 2027
+    # Tuition for 8 semesters, KRW 350,000 a month and medical insurance.
+  udst-amiri:
+    name: UDST Amiri Scholarship (bachelor's degree in Qatar)
+    organisation: University of Doha for Science and Technology
+    kind: page
+    tracker: study
+    tier: daily
+    country: QA
+    category: scholarship
+    url: https://www.udst.edu.qa/amirischolarship
+    closed_until: 2027-01-10
+    deadline: 2027-03-31
+    audience: [undergraduate]
+    audience_quote: Students graduating from government, private, or international schools within or outside Qatar are eligible to apply
+    # For school leavers with 90% or more.
+  mpia-summer-internship:
+    name: MPIA Heidelberg Summer Internship 2027 (astronomy research)
+    organisation: Max Planck Institute for Astronomy
+    org_name: Max Planck Institute for Astronomy
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://www.mpia.de/en/careers/internships/summer
+    country: DE
+    org_type: research_institute
+    deadline: 2027-01-14
+    audience: [undergraduate, graduate]
+    audience_quote: for bachelor and master students anywhere in the world
+  cern-summer-students:
+    name: CERN Summer Student Programme 2027 (paid research internship)
+    organisation: CERN
+    org_name: CERN
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://careers.cern/jobs/cern-summer-student-programme-2026-member-and-non-member-state/
+    country: CH
+    org_type: research_institute
+    deadline: 2027-01-21
+    audience: [undergraduate, graduate]
+    audience_quote: You are a Bachelor's or Master's student (not a PhD candidate)
+    # Six semesters of study done by the summer. The page's address still says 2026.
+  cern-openlab-summer:
+    name: CERN openlab Summer Student Programme 2027 (computing internship)
+    organisation: CERN
+    org_name: CERN
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://careers.cern/jobs/cern-openlab-summer-student-programme-2027/
+    country: CH
+    org_type: research_institute
+    deadline: 2027-01-21
+    audience: [undergraduate, graduate]
+    audience_quote: You are a Bachelor's or Master's student (not a PhD candidate)
+  hzdr-summer-students:
+    name: HZDR Summer Student Program 2027 (research internship)
+    organisation: Helmholtz-Zentrum Dresden-Rossendorf
+    org_name: Helmholtz-Zentrum Dresden-Rossendorf
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://www.hzdr.de/db/Cms?pOid=36868&pNid=2914&pLang=en
+    country: DE
+    org_type: research_institute
+    deadline: 2027-01-24
+    # The page says "a student" and names no level, so no audience is set.
+  rockefeller-surf:
+    name: Rockefeller University Summer Undergraduate Research Fellowship 2027
+    organisation: The Rockefeller University
+    org_name: The Rockefeller University
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://www.rockefeller.edu/education-and-training/surf/application-information/
+    country: US
+    org_type: university
+    deadline: 2027-02-01
+    audience: [undergraduate]
+    audience_quote: Each year, outstanding college sophomores and juniors are chosen from a large pool of applicants
+    # "International students are eligible to apply."
+  whoi-summer-fellowship:
+    name: Woods Hole Summer Student Fellowship 2027 (ocean science research)
+    organisation: Woods Hole Oceanographic Institution
+    org_name: Woods Hole Oceanographic Institution
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://www.whoi.edu/what-we-do/educate/undergraduate-programs/summer-student-fellowship/ssf-faqs/
+    country: US
+    org_type: research_institute
+    deadline: 2027-02-01
+    audience: [undergraduate]
+    audience_quote: Eligible Summer Student Fellow candidates should be in their Junior year at university when they apply
+    # International students may apply; taking part depends on visa and travel rules.
+  kaust-visiting-students:
+    name: KAUST visiting student research internship
+    organisation: King Abdullah University of Science and Technology
+    org_name: King Abdullah University of Science and Technology
+    kind: page
+    tracker: career
+    category: internship
+    tier: daily
+    url: https://admissions.kaust.edu.sa/study/internships
+    country: SA
+    org_type: university
+    audience: [undergraduate, graduate]
+    audience_quote: internships for 3rd and 4th-year bachelor’s and master’s students
+    # All year. Covers housing, return flights and a monthly stipend.
+  # Programmes and competitions: neither jobs nor scholarships. Need migration 0027 (skipped until it is run).
+  national-quizathon:
+    name: The National Quizathon 4.0 (quiz competition for students)
+    organisation: Distinction
+    kind: page
+    tracker: career
+    category: programme
+    tier: daily
+    url: https://distinction.app/join-quizathon
+    country: NG
+    deadline: 2027-03-13
+    audience: [undergraduate, graduate]
+    audience_quote: Full-time or part-time students at a recognized tertiary institution
+    # The quiz is on 13 March 2027; the page gives no earlier date for registration.
+  millennium-fellowship:
+    name: Millennium Fellowship (student leadership programme)
+    organisation: Millennium Campus Network and United Nations Academic Impact
+    kind: page
+    tracker: career
+    category: programme
+    tier: daily
+    url: https://www.millenniumfellows.org/faqs
+    org_type: ngo
+    audience: [undergraduate]
+    audience_quote: an undergraduate enrolled in a college or university
+    # Rolling applications; the priority date was 30 Dec 2026.
   jobs-ac-uk-studentships:
     name: jobs.ac.uk studentships (engineering)
     organisation: jobs.ac.uk

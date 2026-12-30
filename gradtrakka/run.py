@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from .alerts import PrintSink, Telegram, build_messages
-from . import career_rules
+from . import audience, career_rules
 from .extract import Extractor, GeminiExtractor, verify
 from .store import _requirements_row
 from .fetchers import PARSERS, fetch, make_client
@@ -35,10 +35,10 @@ from .filters import (category_for, is_early_career, level, matches_study, study
 from .htmltext import visible_text
 from .fingerprint import fingerprint
 from .enrich import enrich
-from .models import Opportunity, Source
+from .models import Checked, Opportunity, Source
 from . import normalise as nm
 from .robots import RobotsCache
-from .sources import load_sources, load_withdrawn
+from .sources import load_checked, load_sources, load_withdrawn
 from . import health
 from .store import MemoryStore, Store, SupabaseStore, needs_baseline, now_iso
 
@@ -47,6 +47,7 @@ log = logging.getLogger("gradtrakka")
 PER_REQUEST_DELAY = 1.0    # seconds between requests to one site, to stay polite
 READERS = 8                # sites read at the same time (never two readers on one site)
 CAREER_RULES_PER_RUN = 500  # job postings read by rule per run (no network, no AI)
+AUDIENCES_PER_RUN = 300    # openings whose audience is read by rule per run (no network, no AI)
 EXTRACT_PER_RUN = 10       # cap AI calls per run; the rest wait for the next run
 EXTRACT_POOL = 100         # waiting pages the run's few are drawn from
 EXTRACT_SECONDS = 15       # start no new page after this long; dead sites can't eat the run
@@ -160,6 +161,8 @@ def track_changes(store: Store, src_row: dict, pairs: list[tuple[Opportunity, di
                                                    "modified_at": now_iso()}
         if "title" in changed:
             patch["subtype"] = o.subtype
+        if store.audiences and {"title", "description_hash"} & set(changed):
+            patch["audience_rules"] = None   # who it is for is read again
         store.update_fields(row["id"], patch)
         versions.append({"opportunity_id": row["id"], "version": version, "snapshot": snap,
                          "changed_fields": changed,
@@ -521,6 +524,29 @@ def read_career_requirements(store: Store, limit: int = CAREER_RULES_PER_RUN) ->
     return sum(1 for r in rows if r["evidence"])
 
 
+def read_audiences(store: Store, checked: dict[str, Checked] | None = None,
+                   limit: int = AUDIENCES_PER_RUN) -> int:
+    """Work out who each opening is for (0027). What a person checked always wins."""
+    if not store.audiences:
+        return 0
+    checked = load_checked() if checked is None else checked
+    today = date.today().isoformat()
+    rows = []
+    for r in store.by_urls(list(checked)):
+        c = checked[r["url"]]
+        if c.deadline and c.deadline >= today and r.get("deadline") != c.deadline:
+            store.update_fields(r["id"], {"deadline": c.deadline, "deadline_confidence": "stated"})
+        want = audience.Audience(stated=c.audience, quote=c.quote).row()
+        if any(r.get(k) != v for k, v in want.items()):
+            rows.append(want | {"id": r["id"]})
+    for r in store.needing_audience(limit):
+        if r["url"] not in checked:
+            rows.append(audience.read(r["title"], r["category"], r.get("country"), r.get("description"),
+                                      r.get("summary")).row() | {"id": r["id"]})
+    store.save_audiences(rows)
+    return len(rows)
+
+
 def finish_pass(store: Store, sink, client: httpx.Client, robots: RobotsCache,
                 extractor: Extractor | None, delay: float, sweep: bool = True,
                 funding: bool = True) -> dict:
@@ -530,6 +556,11 @@ def finish_pass(store: Store, sink, client: httpx.Client, robots: RobotsCache,
     except Exception:   # e.g. 0009 not run; the rest of the pass still counts
         log.exception("job requirements pass failed")
     extracted = extract_pending(store, extractor, client, robots, delay=delay) if funding else 0
+    try:
+        if n := read_audiences(store):
+            log.info("audience read: %d openings", n)
+    except Exception:
+        log.exception("audience pass failed")
     swept = {"closed": 0, "soon": 0}
     if sweep:
         try:
@@ -557,6 +588,8 @@ def run(tier: str, store: Store, sink, client: httpx.Client, only: str | None = 
         except Exception:
             log.exception("could not take withdrawn openings off the board")
     sources = [s for s in configured if s.tier in tiers and (only is None or s.slug == only)]
+    if any(s.category == "programme" for s in sources) and not store.audiences:
+        sources = [s for s in sources if s.category != "programme"]   # a category 0027 adds
     if due and only is None:
         picked = due_sources(sources, store.schedule())
         log.info("%d of %d sources due", len(picked), len(sources))

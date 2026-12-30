@@ -38,6 +38,15 @@ class Source:
     priority: str | None = None       # critical | high | standard | low; default from tier
     org_name: str | None = None       # registry name when several sources share one company
     hq_country: str | None = None     # ISO code of the company's headquarters
+    title_end: str | None = None      # html listings: regex; the link text is cut where it matches
+
+
+@dataclass(frozen=True)
+class Checked:
+    """What a person read on an opening's official page. It wins over the rules."""
+    audience: tuple[str, ...] = ()    # undergraduate, graduate
+    quote: str | None = None          # the page's own words on who can apply
+    deadline: str | None = None       # YYYY-MM-DD, listings only (page sources use `deadline`)
 
 
 @dataclass
