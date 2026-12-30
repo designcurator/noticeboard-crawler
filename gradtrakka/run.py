@@ -394,13 +394,21 @@ def extract_pending(store: Store, extractor: Extractor | None, client: httpx.Cli
     return done
 
 
-def sweep_deadlines(store: Store, today: date | None = None) -> dict:
+def sweep_deadlines(store: Store, today: date | None = None, hand: dict[str, str] | None = None) -> dict:
     """Close items whose deadline has passed and flag those closing within SOON_DAYS.
 
-    A listing that stays online after its deadline is still closed: the date wins.
+    A listing that stays online after its deadline is still closed: the date wins. Where a
+    person listed a later round of the same page, the opening moves on to it instead.
     """
     today = today or date.today()
+    hand = hand if hand is not None else hand_deadlines(load_sources(), today)
     rows = store.open_with_deadline_by((today + timedelta(days=SOON_DAYS)).isoformat())
+    for r in rows:
+        later = hand.get(r.get("url") or "")
+        if later and r["deadline"] < today.isoformat() <= later:
+            store.update_fields(r["id"], {"deadline": later, "deadline_confidence": "stated"})
+            r["deadline"] = later
+    rows = [r for r in rows if r["deadline"] <= (today + timedelta(days=SOON_DAYS)).isoformat()]
     past = [r for r in rows if r["deadline"] < today.isoformat()]
     soon = [r for r in rows if r["deadline"] >= today.isoformat()]
     already = store.event_ids_with_kind([r["id"] for r in soon], "deadline_soon")
@@ -538,11 +546,13 @@ def read_audiences(store: Store, checked: dict[str, Checked] | None = None,
             store.update_fields(r["id"], {"deadline": c.deadline, "deadline_confidence": "stated"})
         if c.country and r.get("country") != c.country:
             store.update_fields(r["id"], {"country": c.country})
+        if not c.audience:   # only the date or the country was checked; the page says who it is for
+            continue
         want = audience.Audience(stated=c.audience, quote=c.quote).row()
         if any(r.get(k) != v for k, v in want.items()):
             rows.append(want | {"id": r["id"]})
     for r in store.needing_audience(limit):
-        if r["url"] not in checked:
+        if r["url"] not in checked or not checked[r["url"]].audience:
             rows.append(audience.read(r["title"], r["category"], r.get("country"), r.get("description"),
                                       r.get("summary")).row() | {"id": r["id"]})
     store.save_audiences(rows)

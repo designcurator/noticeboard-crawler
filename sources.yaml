@@ -12,7 +12,9 @@
 #                Use the date the provider gives for its next round, checked on their site.
 # deadline:      YYYY-MM-DD, page sources: this round's closing date, from an official page and
 #                checked by hand. Shown at once, and wins over the AI's reading until it passes;
-#                then the opening closes until the page shows a new date.
+#                then the opening closes until the page shows a new date. A page with several
+#                rounds takes a list, [2027-02-26, 2027-05-21]: the next one to come is shown.
+#                Where levels close on different days, make one source for each level.
 # closed_notice: page sources: words the page shows while it is closed (for pages with no
 #                known next date). The opening comes back by itself once they are gone.
 # audience:      page sources: who can apply, read on the official page by hand: [undergraduate],
@@ -42,7 +44,7 @@ career_rebaseline: 2026-12-20
 # jobberman-nigeria: a third-party job board; we read employers directly.
 withdrawn: [jobberman-nigeria]
 
-# Single openings from a listing that a person has read: same fields as a page source.
+# Single openings from a listing that a person has read: same fields as a page source, each optional.
 checked_openings:
   # Checked 30 Dec 2026.
   https://renaissanceafricacom.careers.flair.hr/positions/a2dTY000009LXevYAG:
@@ -50,6 +52,10 @@ checked_openings:
     audience_quote: enrolled full-time in an undergraduate programme at a recognised university or polytechnic
     deadline: 2027-01-17
     country: NG
+  # Checked 30 Dec 2026: the full fee waiver closes 28 Feb 2027. After that only a partial
+  # waiver is left, until 1 May. No Erasmus Mundus scholarships this round.
+  https://www.red-global.eu/:
+    deadline: [2027-02-28, 2027-05-01]
 
 sources:
   spacex:
@@ -2209,6 +2215,8 @@ sources:
     country: US
     category: scholarship
     url: https://www.worldbank.org/en/programs/scholarships/jj-wbgsp
+    deadline: [2027-02-26, 2027-05-21]
+    # Checked 30 Dec 2026: window 1 is 18 Jan to 26 Feb 2027, window 2 is 29 Mar to 21 May.
   goi-ies:
     name: Government of Ireland International Education Scholarships
     organisation: Higher Education Authority (Ireland)
@@ -2509,7 +2517,7 @@ sources:
     deadline: 2027-08-31
     # Checked 24 Dec 2026: Nigerians only; GBP 10,000 off tuition; closes 31 Aug 2027. The id changes each year.
   manchester-nigeria:
-    name: University of Manchester scholarships for Nigerian students
+    name: University of Manchester master's scholarships for Nigerian students
     organisation: University of Manchester
     kind: page
     tracker: study
@@ -2518,9 +2526,24 @@ sources:
     category: scholarship
     url: https://www.manchester.ac.uk/study/international/country-specific-information/nigeria/scholarships/
     deadline: 2027-04-20
-    audience: [undergraduate, graduate]
-    audience_quote: We're proud to offer a number of merit-based undergraduate scholarships of up to £36,000
+    audience: [graduate]
+    audience_quote: You must hold an unconditional offer to study a full-time, on-campus master’s course at The University of Manchester
     # Checked 24 Dec 2026: master's award of GBP 19,000 off tuition, form due 20 Apr 2027; also lists the GREAT award.
+  manchester-nigeria-undergraduate:
+    name: University of Manchester undergraduate scholarships for Nigerian students
+    organisation: University of Manchester
+    kind: page
+    tracker: study
+    tier: daily
+    country: GB
+    category: scholarship
+    # Same page as manchester-nigeria; the part after # keeps the two openings apart.
+    url: https://www.manchester.ac.uk/study/international/country-specific-information/nigeria/scholarships/#undergraduate
+    deadline: 2027-04-08
+    audience: [undergraduate]
+    audience_quote: We're proud to offer a number of merit-based undergraduate scholarships of up to £36,000
+    # Checked 30 Dec 2026: closes 8 Apr 2027. Students who sat their exams in 2026 may use an
+    # early round that closes 25 Feb. For A level, IB, NCUK and similar; WAEC alone is not listed.
   bristol-think-big:
     name: University of Bristol Think Big Scholarships
     organisation: University of Bristol

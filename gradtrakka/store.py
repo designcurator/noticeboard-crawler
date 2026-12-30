@@ -695,7 +695,7 @@ class SupabaseStore:
     def open_with_deadline_by(self, day: str) -> list[dict]:
         return self._req("GET", "opportunities", params={
             "status": "eq.open", "deadline": f"lte.{day}",
-            "select": "id,title,deadline", "limit": "1000"})
+            "select": "id,title,url,deadline", "limit": "1000"})
 
     def event_ids_with_kind(self, opp_ids: list[str], kind: str) -> set[str]:
         if not opp_ids:

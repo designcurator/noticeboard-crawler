@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -12,6 +13,16 @@ DEFAULT_PATH = Path(__file__).resolve().parent.parent / "sources.yaml"
 
 def _later(a: str | None, b: str | None) -> str | None:
     return max((x for x in (a, b) if x), default=None)
+
+
+def next_deadline(value, today: date | None = None) -> str | None:
+    """The hand-checked closing date to show. A page with several rounds lists them all in
+    sources.yaml: the next one still to come counts, or the last once every round is over."""
+    if not value:
+        return None
+    rounds = sorted(str(d) for d in (value if isinstance(value, list) else [value]))
+    day = (today or date.today()).isoformat()
+    return next((d for d in rounds if d >= day), rounds[-1])
 
 
 def load_withdrawn(path: Path = DEFAULT_PATH) -> set[str]:
@@ -34,7 +45,7 @@ def load_checked(path: Path = DEFAULT_PATH) -> dict[str, Checked]:
         if set(levels) - set(LEVELS):
             raise ValueError(f"{url}: audience must be one or both of {', '.join(LEVELS)}")
         out[url] = Checked(levels, cfg.get("audience_quote"),
-                           str(cfg["deadline"]) if cfg.get("deadline") and url not in pages else None,
+                           next_deadline(cfg.get("deadline")) if url not in pages else None,
                            None if url in pages else cfg.get("country"))
     return out
 
@@ -61,7 +72,7 @@ def load_sources(path: Path = DEFAULT_PATH) -> list[Source]:
             priority=cfg.get("priority"), org_name=cfg.get("org_name"),
             hq_country=cfg.get("hq_country"), enrich=bool(cfg.get("enrich", False)),
             keep_all=bool(cfg.get("keep_all", False)), funding_url=cfg.get("funding_url"),
-            deadline=str(cfg["deadline"]) if cfg.get("deadline") else None,
+            deadline=next_deadline(cfg.get("deadline")),
             closed_until=str(cfg["closed_until"]) if cfg.get("closed_until") else None,
             closed_notice=cfg.get("closed_notice"), title_end=cfg.get("title_end"),
             rebaseline=_later(str(cfg["rebaseline"]) if cfg.get("rebaseline") else None,
